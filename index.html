@@ -13,28 +13,32 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            paint: {
-              dark: '#0a1128',
-              navy: '#101f42',
-              blue: '#1d4ed8',
-              'blue-hover': '#1e40af',
-              'blue-light': '#eff6ff',
-              red: '#dc2626',
-              'red-hover': '#b91c1c',
-              border: '#e2e8f0',
-              'border-strong': '#cbd5e1',
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              paint: {
+                dark: '#0a1128',
+                navy: '#101f42',
+                blue: '#1d4ed8',
+                'blue-hover': '#1e40af',
+                'blue-light': '#eff6ff',
+                red: '#dc2626',
+                'red-hover': '#b91c1c',
+                border: '#e2e8f0',
+                'border-strong': '#cbd5e1',
+              }
+            },
+            fontFamily: {
+              sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+              mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
             }
-          },
-          fontFamily: {
-            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
           }
         }
-      }
+      };
+    } else {
+      document.documentElement.classList.add('offline-no-tailwind');
     }
   </script>
 
@@ -49,6 +53,15 @@
     }
     /* Keep the feed width and scroll offset stable while a popup is open. */
     html { scrollbar-gutter: stable; }
+    html.offline-no-tailwind .hidden { display: none; }
+    html.offline-no-tailwind header { background: #0a1128; color: #fff; padding: 12px 16px; }
+    html.offline-no-tailwind main { max-width: 1120px; margin: 16px auto; padding: 0 16px; display: flex; gap: 16px; align-items: flex-start; }
+    html.offline-no-tailwind aside { width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
+    html.offline-no-tailwind section { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+    html.offline-no-tailwind article, html.offline-no-tailwind aside > div { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; }
+    html.offline-no-tailwind .archive-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, 0.72); }
+    html.offline-no-tailwind .archive-modal.hidden { display: none; }
+    html.offline-no-tailwind .archive-modal > div { background: #fff; border: 2px solid #334155; border-radius: 8px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; }
     html.modal-scroll-locked,
     html.modal-scroll-locked body { overflow: hidden; }
     .archive-modal { overscroll-behavior: contain; }
@@ -99,7 +112,6 @@
       #quoteDetailModal .detail-heading { flex-direction: column; align-items: stretch; }
       .detail-heading > div:first-child { width: 100%; }
       .detail-heading .detail-toolbar { width: 100%; }
-      #detailRelatedDropdownMenu { left: 0; right: auto; width: min(16rem, calc(100vw - 2rem)); }
       .tag-entry { grid-template-columns: minmax(0, 1fr) auto; }
       .tag-entry > button:last-child { grid-column: 1 / -1; justify-content: center; }
       #quoteModal form { padding-inline: 12px; }
@@ -234,6 +246,18 @@
 
         <!-- Mobile Buttons -->
         <div class="flex md:hidden items-center gap-1.5">
+          <button
+            id="btnOpenMobileFilters"
+            type="button"
+            onclick="openFilterModal()"
+            title="필터 열기"
+            aria-label="필터 열기"
+            class="p-2 min-[420px]:px-2.5 rounded bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors"
+          >
+            <i data-lucide="filter" class="w-4 h-4 shrink-0"></i>
+            <span class="hidden min-[420px]:inline">필터</span>
+            <span id="mobileFilterCountBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] leading-none font-mono font-bold bg-paint-blue text-white">0</span>
+          </button>
           <button onclick="openRandomModal()" title="랜덤 추천" class="p-2 rounded bg-slate-800 hover:bg-slate-700 text-red-400 border border-slate-700">
             <i data-lucide="dices" class="w-4 h-4"></i>
           </button>
@@ -248,6 +272,17 @@
 
       <!-- Desktop Buttons -->
       <div class="hidden md:flex items-center gap-2.5">
+        <button
+          id="btnOpenTabletFilters"
+          type="button"
+          onclick="openFilterModal()"
+          class="flex lg:hidden px-3.5 py-2 rounded bg-slate-800/90 hover:bg-slate-800 hover:border-blue-400/60 text-blue-200 border border-slate-700 text-xs font-bold items-center gap-2 transition-colors shadow-sm"
+        >
+          <i data-lucide="filter" class="w-4 h-4 text-blue-400"></i>
+          <span>필터</span>
+          <span id="tabletFilterCountBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] leading-none font-mono font-bold bg-paint-blue text-white">0</span>
+        </button>
+
         <button onclick="openRandomModal()" class="px-3.5 py-2 rounded bg-slate-800/90 hover:bg-slate-800 hover:border-red-500/50 text-red-300 border border-slate-700 text-xs font-bold flex items-center gap-2 transition-colors shadow-sm">
           <i data-lucide="dices" class="w-4 h-4 text-paint-red"></i>
           <span>랜덤 추천</span>
@@ -307,7 +342,7 @@
             class="flex items-center gap-1.5 px-2.5 py-1 rounded font-medium text-xs transition-all border bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200"
           >
             <i data-lucide="toggle-left" class="w-4 h-4 text-slate-500"></i>
-            <span id="txtTogglePreview">치환 미리보기 OFF</span>
+            <span>치환 미리보기 OFF</span>
           </button>
         </div>
 
@@ -402,6 +437,10 @@
         </div>
       </div>
 
+      <!-- 좁은 화면(<1024px)에서는 필터 팝업 모달로 이동하는 필터 패널 슬롯 -->
+      <div id="desktopFilterSlot" class="hidden lg:flex lg:flex-col lg:gap-5">
+        <div id="archiveFilterPanels" class="flex flex-col gap-5">
+
       <!-- 보관함 필터 -->
       <div class="bg-white rounded-lg border border-paint-border overflow-hidden shadow-sm">
         <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider font-mono flex items-center gap-2">
@@ -461,7 +500,7 @@
           <div class="flex items-center gap-2">
             <i data-lucide="folder" class="w-3.5 h-3.5 text-paint-blue"></i>
             <span>시리즈 컬렉션</span>
-            <span id="sidebarSeriesCountBadge" class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-slate-200 text-slate-600">0</span>
+            <span id="sidebarSeriesCountBadge" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">0</span>
           </div>
           <div class="flex items-center gap-1.5">
             <button
@@ -483,6 +522,7 @@
                 id="inputNewSeriesName"
                 type="text"
                 placeholder="새 시리즈명..."
+                onkeydown="if(event.key==='Enter'){event.preventDefault();submitNewSeries();}"
                 class="flex-1 text-xs border border-blue-300 rounded px-2 py-1 bg-white focus:outline-none focus:border-paint-blue"
               />
               <button onclick="submitNewSeries()" class="px-2.5 py-1 bg-paint-blue text-white rounded text-xs font-bold hover:bg-paint-blue-hover">
@@ -499,7 +539,7 @@
                 id="btnSortSeriesName"
                 type="button"
                 onclick="setSidebarSeriesSort('name')"
-                class="px-2 py-0.5 rounded text-[10px] transition-all font-medium bg-white text-slate-800 font-bold shadow-2xs border border-slate-200"
+                class="px-2 py-0.5 rounded text-[10px] transition-all font-medium bg-white text-slate-800 font-bold shadow-sm border border-slate-200"
               >가나다</button>
               <button
                 id="btnSortSeriesCount"
@@ -526,7 +566,7 @@
           <div class="flex items-center gap-2">
             <i data-lucide="tag" class="w-3.5 h-3.5 text-paint-blue"></i>
             <span>태그 필터</span>
-            <span id="sidebarTagCountBadge" class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-slate-200 text-slate-600">0</span>
+            <span id="sidebarTagCountBadge" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">0</span>
           </div>
           <div class="flex items-center gap-1.5">
             <button
@@ -550,7 +590,7 @@
                 id="btnSortTagName"
                 type="button"
                 onclick="setSidebarTagSort('name')"
-                class="px-2 py-0.5 rounded text-[10px] transition-all font-medium bg-white text-slate-800 font-bold shadow-2xs border border-slate-200"
+                class="px-2 py-0.5 rounded text-[10px] transition-all font-medium bg-white text-slate-800 font-bold shadow-sm border border-slate-200"
               >가나다</button>
               <button
                 id="btnSortTagCount"
@@ -570,6 +610,9 @@
           <div id="tagCloudContainer" class="flex flex-wrap gap-1.5 max-h-52 overflow-y-auto pr-1">
             <!-- JS 렌더링 -->
           </div>
+        </div>
+      </div>
+
         </div>
       </div>
 
@@ -608,7 +651,7 @@
                 class="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
                 title="전체 선택"
               />
-              <span id="chkBatchSelectAllBox" class="w-4 h-4 rounded-[4px] border-[1.5px] border-slate-300 bg-white text-transparent group-hover:border-paint-blue flex items-center justify-center transition-all shadow-2xs pointer-events-none">
+              <span id="chkBatchSelectAllBox" class="w-4 h-4 rounded-[4px] border-[1.5px] border-slate-300 bg-white text-transparent group-hover:border-paint-blue flex items-center justify-center transition-all shadow-sm pointer-events-none">
                 <svg id="chkBatchSelectAllIcon" class="w-2.5 h-2.5 stroke-current stroke-[3]" fill="none" viewBox="0 0 24 24">
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
@@ -626,7 +669,7 @@
           <button
             type="button"
             onclick="openBatchSeriesModal()"
-            class="px-2.5 py-1.5 bg-paint-blue hover:bg-paint-blue-hover text-white rounded font-semibold text-xs flex items-center gap-1.5 shadow-2xs transition-colors"
+            class="px-2.5 py-1.5 bg-paint-blue hover:bg-paint-blue-hover text-white rounded font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-colors"
           >
             <i data-lucide="folder" class="w-3.5 h-3.5"></i>
             <span>선택 시리즈 지정</span>
@@ -634,7 +677,7 @@
           <button
             type="button"
             onclick="openBatchTagModal()"
-            class="px-2.5 py-1.5 bg-paint-red hover:bg-paint-red-hover text-white rounded font-semibold text-xs flex items-center gap-1.5 shadow-2xs transition-colors"
+            class="px-2.5 py-1.5 bg-paint-red hover:bg-paint-red-hover text-white rounded font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-colors"
           >
             <i data-lucide="tags" class="w-3.5 h-3.5"></i>
             <span>선택 태그 등록</span>
@@ -674,7 +717,7 @@
   <!-- ==================== MODALS ==================== -->
 
   <!-- 1. 문구 등록/수정 모달 -->
-  <div id="quoteModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs overflow-y-auto">
+  <div id="quoteModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-[2px] overflow-y-auto">
     <div class="bg-white border-2 border-slate-700 rounded-lg shadow-2xl w-full max-w-3xl sm:max-w-4xl overflow-hidden my-8" onclick="event.stopPropagation()">
       <div class="bg-paint-navy border-b border-slate-700 px-4 sm:px-5 py-2.5 flex items-center justify-between text-white shrink-0">
         <div class="flex items-center gap-2">
@@ -837,7 +880,7 @@
               <button
                 type="button"
                 onclick="addModalSeriesFromInput()"
-                class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-900 text-white font-bold rounded shadow-xs active:scale-95 shrink-0"
+                class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-900 text-white font-bold rounded shadow-sm active:scale-95 shrink-0"
               >
                 추가
               </button>
@@ -874,7 +917,7 @@
             <button
               type="button"
               onclick="openTagPickerModal()"
-              class="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-paint-blue border border-blue-200 rounded text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-2xs shrink-0 cursor-pointer"
+              class="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-paint-blue border border-blue-200 rounded text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-sm shrink-0 cursor-pointer"
               title="기존에 등록된 태그 목록 팝업 열기"
             >
               <i data-lucide="tags" class="w-3.5 h-3.5 text-paint-blue"></i>
@@ -911,6 +954,20 @@
           <div id="modalSelectedRelatedChips" class="flex flex-wrap gap-1.5 mt-1"></div>
         </div>
 
+        <!-- 출처 (선택) -->
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono flex items-center gap-1">
+            <i data-lucide="bookmark" class="w-3.5 h-3.5 text-paint-blue"></i>
+            <span>출처 / 상황 <span class="text-[10px] font-normal text-slate-400">(선택)</span></span>
+          </label>
+          <input
+            id="quoteSource"
+            type="text"
+            placeholder="작품명, 에피소드, 상황 등 출처 메모 (선택 입력)"
+            class="w-full text-xs border border-slate-300 rounded px-3 py-2 text-slate-800 focus:outline-none focus:border-paint-blue focus:ring-1 focus:ring-paint-blue placeholder:text-slate-400"
+          />
+        </div>
+
         <!-- 메모 -->
         <div class="flex flex-col gap-1">
           <label class="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono flex items-center gap-1">
@@ -945,7 +1002,7 @@
   </div>
 
   <!-- 1-1. 기존 태그 선택 팝업 모달 -->
-  <div id="tagPickerModal" class="archive-modal hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs overflow-y-auto">
+  <div id="tagPickerModal" class="archive-modal hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-[2px] overflow-y-auto" onclick="closeTagPickerModal(false)">
     <div class="bg-white border-2 border-slate-700 rounded-lg shadow-2xl w-full max-w-lg overflow-hidden my-6 flex flex-col max-h-[85vh]" onclick="event.stopPropagation()">
       <!-- 모달 헤더 -->
       <div class="bg-paint-navy border-b border-slate-700 px-4 sm:px-5 py-2.5 flex items-center justify-between text-white shrink-0">
@@ -1002,7 +1059,7 @@
                 id="btnSortPickerName"
                 type="button"
                 onclick="setTagPickerSort('name')"
-                class="px-2 py-0.5 rounded text-[10px] transition-all font-medium bg-white text-slate-800 font-bold shadow-2xs border border-slate-300"
+                class="px-2 py-0.5 rounded text-[10px] transition-all font-medium bg-white text-slate-800 font-bold shadow-sm border border-slate-300"
               >가나다</button>
               <button
                 id="btnSortPickerCount"
@@ -1047,7 +1104,7 @@
   </div>
 
   <!-- 선택 시리즈 지정 모달 -->
-  <div id="batchSeriesModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs overflow-y-auto" onclick="closeBatchSeriesModal()">
+  <div id="batchSeriesModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-[2px] overflow-y-auto" onclick="closeBatchSeriesModal()">
     <div class="bg-white border-2 border-slate-700 rounded-lg shadow-2xl w-full max-w-lg overflow-hidden my-6 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
       <div class="bg-paint-navy border-b border-slate-700 px-4 sm:px-5 py-2.5 flex items-center justify-between text-white shrink-0">
         <div class="flex items-center gap-2">
@@ -1111,7 +1168,7 @@
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
               <input type="radio" name="batchSeriesMode" value="remove" class="text-rose-600 focus:ring-rose-500" />
-              <span class="text-slate-700 font-medium text-rose-600 font-semibold">선택한 시리즈 일괄 제거 (선택된 문구들에서 해당 시리즈 삭제)</span>
+              <span class="text-rose-600 font-semibold">선택한 시리즈 일괄 제거 (선택된 문구들에서 해당 시리즈 삭제)</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
               <input type="radio" name="batchSeriesMode" value="replace" class="text-paint-blue focus:ring-paint-blue" />
@@ -1141,7 +1198,7 @@
   </div>
 
   <!-- 선택 태그 등록 모달 -->
-  <div id="batchTagModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs overflow-y-auto" onclick="closeBatchTagModal()">
+  <div id="batchTagModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-[2px] overflow-y-auto" onclick="closeBatchTagModal()">
     <div class="bg-white border-2 border-slate-700 rounded-lg shadow-2xl w-full max-w-lg overflow-hidden my-6 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
       <div class="bg-paint-navy border-b border-slate-700 px-4 sm:px-5 py-2.5 flex items-center justify-between text-white shrink-0">
         <div class="flex items-center gap-2">
@@ -1214,7 +1271,7 @@
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
               <input type="radio" name="batchTagMode" value="remove" class="text-rose-600 focus:ring-rose-500" />
-              <span class="text-slate-700 font-medium text-rose-600 font-semibold">선택한 태그 일괄 제거 (선택된 문구들에서 해당 태그 삭제)</span>
+              <span class="text-rose-600 font-semibold">선택한 태그 일괄 제거 (선택된 문구들에서 해당 태그 삭제)</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
               <input type="radio" name="batchTagMode" value="replace" class="text-paint-blue focus:ring-paint-blue" />
@@ -1244,7 +1301,7 @@
   </div>
 
   <!-- 2. 랜덤 추천 모달 -->
-  <div id="randomModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs overflow-y-auto">
+  <div id="randomModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-[2px] overflow-y-auto" onclick="closeRandomModal()">
     <div class="bg-white border-2 border-slate-700 rounded-lg shadow-2xl w-full max-w-2xl sm:max-w-3xl overflow-hidden my-6 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
       <div class="bg-paint-navy border-b border-slate-700 px-4 sm:px-5 py-2.5 flex items-center justify-between text-white shrink-0">
         <div class="flex items-center gap-2">
@@ -1269,11 +1326,23 @@
         </div>
 
         <div id="randomMetaBar" class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 text-xs">
-          <div class="flex items-center gap-2">
-            <span id="randomDocNumber" class="font-mono text-xs font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">#DOC-0000</span>
-            <span id="randomSeriesBadge" class="text-xs font-semibold bg-blue-50 text-paint-blue px-2 py-0.5 rounded border border-blue-200">시리즈</span>
+          <div class="flex items-center gap-2 min-w-0 flex-wrap">
+            <span id="randomDocNumber" class="font-mono text-xs font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200 truncate max-w-[200px] sm:max-w-xs">#DOC-0000</span>
+            <span id="randomSeriesBadge" class="text-xs font-semibold bg-blue-50 text-paint-blue px-2 py-0.5 rounded border border-blue-200 truncate max-w-[160px]">시리즈</span>
           </div>
-          <span id="randomCharCount" class="font-mono text-xs text-slate-500 font-semibold">0자</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="btnRandomToggleLang"
+              type="button"
+              onclick="toggleRandomLanguage()"
+              class="hidden font-mono text-[11px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded flex items-center gap-1 font-bold transition-colors cursor-pointer"
+              title="한글 ↔ 영어 본문 전환"
+            >
+              <span>🇰🇷↔🇺🇸</span>
+              <span id="randomLangLabel">KR</span>
+            </button>
+            <span id="randomCharCount" class="font-mono text-xs text-slate-500 font-semibold">0자</span>
+          </div>
         </div>
 
         <div id="randomContentBox" class="bg-slate-50 border border-slate-200 rounded-lg p-4 sm:p-5 text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-wrap break-words min-h-[140px] max-h-[50vh] overflow-y-auto select-all shadow-inner font-sans">
@@ -1306,7 +1375,7 @@
   </div>
 
   <!-- 3. 백업 및 복원 모달 -->
-  <div id="backupModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-xs overflow-y-auto" onclick="closeBackupModal()">
+  <div id="backupModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-[2px] overflow-y-auto" onclick="closeBackupModal()">
     <div class="bg-white border-2 border-slate-700 rounded-lg shadow-2xl w-full max-w-lg my-auto flex flex-col max-h-[90vh] sm:max-h-[85vh] overflow-hidden" onclick="event.stopPropagation()">
       <div class="bg-paint-navy border-b border-slate-700 px-4 sm:px-5 py-3 flex items-center justify-between text-white shrink-0 sticky top-0 z-10">
         <div class="flex items-center gap-2">
@@ -1331,7 +1400,7 @@
           <div>
             <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider font-mono">1. 데이터 백업 파일 다운로드 (Export)</h3>
           </div>
-          <button onclick="downloadBackupJson()" class="w-full py-2.5 px-4 rounded bg-paint-blue hover:bg-paint-blue-hover text-white text-xs font-bold flex items-center justify-center gap-2 shadow active:scale-98">
+          <button onclick="downloadBackupJson()" class="w-full py-2.5 px-4 rounded bg-paint-blue hover:bg-paint-blue-hover text-white text-xs font-bold flex items-center justify-center gap-2 shadow active:scale-[0.98]">
             <i data-lucide="file-json" class="w-4 h-4"></i>
             <span>백업 파일(.json) 다운로드</span>
           </button>
@@ -1344,18 +1413,18 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center gap-2 p-2 rounded border cursor-pointer border-paint-blue bg-blue-50/70 text-paint-blue font-semibold">
-              <input type="radio" name="importModeRadio" value="merge" checked class="text-paint-blue" />
+            <label id="labelImportMerge" class="flex items-center gap-2 p-2 rounded border cursor-pointer border-paint-blue bg-blue-50/70 text-paint-blue font-semibold transition-colors">
+              <input type="radio" name="importModeRadio" value="merge" checked onchange="updateImportModeUI()" class="text-paint-blue" />
               <span>기존 데이터에 병합</span>
             </label>
-            <label class="flex items-center gap-2 p-2 rounded border cursor-pointer border-slate-300 bg-white text-slate-600">
-              <input type="radio" name="importModeRadio" value="overwrite" class="text-paint-red" />
+            <label id="labelImportOverwrite" class="flex items-center gap-2 p-2 rounded border cursor-pointer border-slate-300 bg-white text-slate-600 transition-colors">
+              <input type="radio" name="importModeRadio" value="overwrite" onchange="updateImportModeUI()" class="text-paint-red" />
               <span>덮어쓰기 (초기화)</span>
             </label>
           </div>
 
           <input type="file" id="backupFileInput" accept=".json,application/json" onchange="handleBackupFileUpload(event)" class="hidden" />
-          <button onclick="document.getElementById('backupFileInput').click()" class="w-full py-2.5 px-4 rounded bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-2 shadow active:scale-98">
+          <button onclick="document.getElementById('backupFileInput').click()" class="w-full py-2.5 px-4 rounded bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-2 shadow active:scale-[0.98]">
             <i data-lucide="upload" class="w-4 h-4"></i>
             <span>JSON 백업 파일 선택 및 복원</span>
           </button>
@@ -1374,17 +1443,32 @@
             개인 액세스 토큰을 등록하면 PC와 스마트폰 어디서 접속하든 문구가 실시간으로 안전하게 자동 동기화됩니다.
           </p>
 
-          <!-- 기본 설정값 (UI 미노출) -->
-          <input id="ghOwnerInput" type="hidden" value="zzxx15451-lab" />
-          <input id="ghRepoInput" type="hidden" value="a_bc" />
-          <input id="ghPathInput" type="hidden" value="OOC_ARCHIVE/data.json" />
-
           <div class="flex flex-col gap-2.5 text-xs">
             <div>
               <label class="font-semibold text-slate-700 block mb-1">개인 액세스 토큰 (Personal Access Token)</label>
               <input id="ghTokenInput" type="password" placeholder="ghp_xxxxxxxxxxxx (repo 권한)" class="w-full text-xs border border-slate-300 rounded px-2.5 py-2 font-mono focus:border-paint-blue bg-white" />
               <span class="text-[11px] text-slate-400 mt-1 block">토큰은 브라우저 내부에만 안전하게 저장되며 외부로 전송되지 않습니다.</span>
             </div>
+
+            <details class="bg-white/80 border border-blue-200/80 rounded px-2.5 py-1.5">
+              <summary class="cursor-pointer select-none text-[11px] font-semibold text-slate-600 hover:text-paint-blue">
+                고급 저장소 설정 (기본값 자동 적용)
+              </summary>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-100">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">소유자 (Owner)</label>
+                  <input id="ghOwnerInput" type="text" value="zzxx15451-lab" class="w-full text-xs border border-slate-300 rounded px-2 py-1 font-mono bg-white focus:outline-none focus:border-paint-blue" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">저장소 (Repo)</label>
+                  <input id="ghRepoInput" type="text" value="a_bc" class="w-full text-xs border border-slate-300 rounded px-2 py-1 font-mono bg-white focus:outline-none focus:border-paint-blue" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">파일 경로 (Path)</label>
+                  <input id="ghPathInput" type="text" value="OOC_ARCHIVE/data.json" class="w-full text-xs border border-slate-300 rounded px-2 py-1 font-mono bg-white focus:outline-none focus:border-paint-blue" />
+                </div>
+              </div>
+            </details>
 
             <div class="flex items-center justify-between pt-0.5">
               <label class="flex items-center gap-1.5 cursor-pointer select-none">
@@ -1394,15 +1478,25 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2 mt-1">
-              <button type="button" onclick="testAndSaveGithubSettings()" class="py-2.5 px-3 rounded bg-paint-blue hover:bg-paint-blue-hover text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow active:scale-98">
+              <button type="button" onclick="testAndSaveGithubSettings()" class="py-2.5 px-3 rounded bg-paint-blue hover:bg-paint-blue-hover text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow active:scale-[0.98]">
                 <i data-lucide="check" class="w-3.5 h-3.5"></i>
                 <span>연결 및 저장</span>
               </button>
-              <button type="button" onclick="manualSyncFromGithub()" class="py-2.5 px-3 rounded bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow active:scale-98">
+              <button type="button" onclick="manualSyncFromGithub()" class="py-2.5 px-3 rounded bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow active:scale-[0.98]">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                 <span>깃허브에서 불러오기</span>
               </button>
             </div>
+
+            <button
+              id="btnDisconnectGithub"
+              type="button"
+              onclick="disconnectGithubSync()"
+              class="hidden w-full py-1.5 px-3 rounded border border-rose-300 bg-white hover:bg-rose-50 text-paint-red text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              <span>GitHub 연결 해제 및 토큰 삭제</span>
+            </button>
           </div>
         </div>
 
@@ -1418,7 +1512,7 @@
   </div>
 
   <!-- 4. 전문 읽기 팝업 모달 (Reader Modal) -->
-  <div id="quoteDetailModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs overflow-y-auto">
+  <div id="quoteDetailModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-[2px] overflow-y-auto" onclick="closeQuoteDetailModal()">
     <div class="bg-white border-2 border-slate-700 rounded-lg shadow-2xl w-full max-w-3xl overflow-hidden my-6 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
       <!-- 모달 헤더 -->
       <div class="detail-heading bg-paint-navy border-b border-slate-700 px-4 sm:px-5 py-2.5 flex items-center justify-between text-white shrink-0">
@@ -1435,7 +1529,7 @@
               id="btnToggleDetailRelatedList"
               type="button"
               onclick="toggleDetailRelatedDropdown()"
-              class="font-mono text-xs bg-slate-800 hover:bg-slate-700 text-blue-200 hover:text-white border border-slate-700 hover:border-blue-400 px-2.5 py-1 rounded shrink-0 flex items-center gap-1.5 font-bold shadow-2xs transition-colors cursor-pointer"
+              class="font-mono text-xs bg-slate-800 hover:bg-slate-700 text-blue-200 hover:text-white border border-slate-700 hover:border-blue-400 px-2.5 py-1 rounded shrink-0 flex items-center gap-1.5 font-bold shadow-sm transition-colors cursor-pointer"
               title="연관 문구 목록 열기/닫기"
             >
               <i data-lucide="link-2" class="w-3.5 h-3.5 text-blue-300"></i>
@@ -1446,7 +1540,7 @@
             <!-- 연관 문구 팝오버 메뉴 -->
             <div
               id="detailRelatedDropdownMenu"
-              class="hidden absolute left-0 right-auto top-full mt-1.5 w-64 sm:w-80 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl p-2 z-50 flex flex-col gap-1 max-h-64 overflow-y-auto"
+              class="hidden fixed bg-slate-900 border border-slate-700 rounded-lg shadow-2xl p-2 z-[65] flex flex-col gap-1 max-h-72 overflow-y-auto overscroll-contain box-border"
             >
               <div class="text-[11px] font-bold text-slate-400 px-2 py-1 border-b border-slate-800 flex items-center justify-between font-mono">
                 <span>연관된 문구 바로가기</span>
@@ -1459,7 +1553,7 @@
           </div>
 
           <!-- 글자수 표시 (헤더 우측 즐겨찾기 버튼 왼쪽으로 이동) -->
-          <div class="font-mono text-xs bg-slate-800 text-slate-300 border border-slate-700 px-2.5 py-1 rounded shrink-0 flex items-center gap-1 select-none shadow-2xs">
+          <div class="font-mono text-xs bg-slate-800 text-slate-300 border border-slate-700 px-2.5 py-1 rounded shrink-0 flex items-center gap-1 select-none shadow-sm">
             <span>공백 포함:</span>
             <strong id="detailTotalChar" class="text-blue-300 font-bold">0</strong>자
           </div>
@@ -1483,7 +1577,7 @@
       </div>
 
       <!-- 모달 본문 (스크롤) -->
-      <div class="p-5 sm:p-6 overflow-y-auto flex-1 flex flex-col gap-4">
+      <div id="detailBodyScroll" class="p-5 sm:p-6 overflow-y-auto flex-1 flex flex-col gap-4">
         <!-- 메타 정보 (출처가 있을 때만 노출) -->
         <div id="detailSourceContainer" class="hidden flex items-center justify-between gap-2 text-xs border-b border-slate-100 pb-2.5">
           <div id="detailSource" class="text-slate-600 italic font-medium truncate"></div>
@@ -1498,7 +1592,7 @@
         <div id="detailTagsContainer" class="flex flex-wrap gap-1.5 items-center"></div>
 
         <!-- 메모 섹션 (접이식 아코디언) -->
-        <div id="detailMemoContainer" class="hidden border border-blue-200 bg-blue-50/40 rounded-lg overflow-hidden transition-all shadow-2xs">
+        <div id="detailMemoContainer" class="hidden border border-blue-200 bg-blue-50/40 rounded-lg overflow-hidden transition-all shadow-sm">
           <button
             type="button"
             onclick="toggleDetailMemoCollapse()"
@@ -1558,11 +1652,11 @@
         <!-- 모달 푸터 버튼 바 -->
         <div id="detailFooter" class="bg-slate-100 border-t border-slate-200 px-4 py-2.5 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 flex-wrap">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button onclick="copyDetailQuote(true)" class="px-2.5 py-1.5 rounded bg-paint-blue hover:bg-paint-blue-hover text-white text-[11px] font-bold flex items-center gap-1 shadow active:scale-98">
+            <button onclick="copyDetailQuote(true)" class="px-2.5 py-1.5 rounded bg-paint-blue hover:bg-paint-blue-hover text-white text-[11px] font-bold flex items-center gap-1 shadow active:scale-[0.98]">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               <span>치환</span>
             </button>
-            <button onclick="copyDetailQuote(false)" class="px-2.5 py-1.5 rounded bg-paint-red hover:bg-paint-red-hover text-white text-[11px] font-bold flex items-center gap-1 shadow active:scale-98">
+            <button onclick="copyDetailQuote(false)" class="px-2.5 py-1.5 rounded bg-paint-red hover:bg-paint-red-hover text-white text-[11px] font-bold flex items-center gap-1 shadow active:scale-[0.98]">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               <span>원문</span>
             </button>
@@ -1591,7 +1685,7 @@
               id="btnDetailToggleLang"
               type="button"
               onclick="toggleDetailLanguage()"
-              class="hidden px-2.5 py-1.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center gap-1 transition-all active:scale-95 shadow-2xs cursor-pointer shrink-0"
+              class="hidden px-2.5 py-1.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center gap-1 transition-all active:scale-95 shadow-sm cursor-pointer shrink-0"
               title="한글 ↔ 영문 버전 전환"
             >
               <span id="detailLangBtnText" class="font-bold text-[11px] tracking-tight">🇰🇷↔🇺🇸</span>
@@ -1601,6 +1695,45 @@
             닫기
           </button>
         </div>
+    </div>
+  </div>
+
+  <!-- 5. 좁은 화면 전용 필터 팝업 모달 (Responsive Filter Modal) -->
+  <div id="filterModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-[2px] overflow-y-auto" onclick="closeFilterModal()">
+    <div class="bg-white border-2 border-slate-700 rounded-lg shadow-2xl w-full max-w-md my-auto flex flex-col max-h-[88vh] overflow-hidden" onclick="event.stopPropagation()">
+      <div class="bg-paint-navy border-b border-slate-700 px-4 py-2.5 flex items-center justify-between text-white shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="filter" class="w-4 h-4 text-blue-400"></i>
+          <h2 class="font-bold text-xs sm:text-sm font-mono tracking-wide">필터 [ARCHIVE FILTERS]</h2>
+          <span id="filterModalActiveBadge" class="hidden text-[10px] font-mono px-1.5 py-0.5 rounded bg-paint-blue text-white font-bold">0개 적용</span>
+        </div>
+        <button type="button" onclick="closeFilterModal()" class="text-slate-400 hover:text-white p-1 rounded hover:bg-slate-800 transition-colors" title="닫기">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="filterModalBody" class="p-3.5 sm:p-4 bg-slate-50/80 overflow-y-auto flex-1 flex flex-col gap-4 overscroll-contain">
+        <!-- 좁은 화면(<1024px)에서 #archiveFilterPanels가 이 영역으로 이동 -->
+      </div>
+
+      <div class="bg-slate-100 border-t border-slate-200 px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <button
+          id="btnFilterModalReset"
+          type="button"
+          onclick="resetAllFilters()"
+          class="hidden px-3 py-1.5 rounded border border-rose-300 bg-white hover:bg-rose-50 text-paint-red text-xs font-semibold flex items-center gap-1 transition-colors"
+        >
+          <i data-lucide="filter-x" class="w-3.5 h-3.5"></i>
+          <span>필터 초기화</span>
+        </button>
+        <button
+          type="button"
+          onclick="closeFilterModal()"
+          class="ml-auto px-4 py-1.5 rounded bg-paint-blue hover:bg-paint-blue-hover text-white text-xs font-bold shadow-sm active:scale-95 transition-all"
+        >
+          결과 보기 (<span id="filterModalResultCount">0</span>건)
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2003,18 +2136,6 @@
       autoSync: true
     };
 
-    function utf8ToBase64(str) {
-      if (!str) return '';
-      const bytes = new TextEncoder().encode(str);
-      const chunkSize = 0x8000; // 32KB 청크 단위 처리 (대용량 스택 오버플로 방지)
-      let binary = '';
-      for (let i = 0; i < bytes.length; i += chunkSize) {
-        const chunk = bytes.subarray(i, i + chunkSize);
-        binary += String.fromCharCode.apply(null, chunk);
-      }
-      return btoa(binary);
-    }
-
     function base64ToUtf8(str) {
       if (!str) return '';
       const clean = str.replace(/\s/g, '');
@@ -2050,13 +2171,35 @@
 
     function updateGithubSyncUI() {
       const badge = document.getElementById('githubSyncBadge');
-      if (!badge) return;
-      if (githubConfig.token && githubConfig.owner && githubConfig.repo) {
-        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold flex items-center gap-1';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>연결됨 (' + escapeHtml(githubConfig.repo) + ')';
-      } else {
-        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold';
-        badge.textContent = '미연결';
+      const disconnectBtn = document.getElementById('btnDisconnectGithub');
+      const isConnected = Boolean(githubConfig.token && githubConfig.owner && githubConfig.repo);
+      if (badge) {
+        if (isConnected) {
+          badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold flex items-center gap-1';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>연결됨 (' + escapeHtml(githubConfig.repo) + ')';
+        } else {
+          badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold';
+          badge.textContent = '미연결';
+        }
+      }
+      if (disconnectBtn) {
+        disconnectBtn.classList.toggle('hidden', !isConnected);
+      }
+    }
+
+    async function disconnectGithubSync() {
+      if (!confirm('GitHub 클라우드 동기화 연결을 해제하고 저장된 토큰을 삭제하시겠습니까?')) return;
+      clearTimeout(githubSyncTimer);
+      githubConfig = { ...githubConfig, token: '' };
+      try {
+        await dbSaveGithubConfig(githubConfig);
+        const tokenInput = document.getElementById('ghTokenInput');
+        if (tokenInput) tokenInput.value = '';
+        updateGithubSyncUI();
+        showToast('GitHub 연결이 해제되고 토큰이 삭제되었습니다.');
+      } catch (err) {
+        console.error('GitHub disconnect failed:', err);
+        showToast('연결 해제에 실패했습니다.', 'error');
       }
     }
 
@@ -2137,28 +2280,6 @@
         input = { text: await raw.text(), base64: false };
       }
       return { url, sha: metadata.sha, incoming: await runArchiveTask('decode', input) };
-    }
-
-    function mergeRemoteArchive(incoming) {
-      if (!incoming) return;
-      const merged = mergeArchivePayload(quotes, incoming.quotes, seriesList, incoming.series,
-        deletedQuotes, incoming.deletedQuotes, deletedSeries, incoming.deletedSeries);
-      const remoteSettings = incoming.settings;
-      const settings = remoteSettings && recordTime(remoteSettings) > recordTime(macroSettings) ? remoteSettings : macroSettings;
-      applyArchiveState({ ...merged, settings });
-      applyMacroSettingsToUI();
-    }
-
-    function archiveFingerprint(state) {
-      const canonical = value => {
-        if (Array.isArray(value)) return value.map(canonical);
-        if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])]));
-        return value;
-      };
-      const ordered = (items, key) => [...(items || [])].sort((a, b) => a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0);
-      return JSON.stringify(canonical({ quotes: ordered(state.quotes, 'id'), series: ordered(state.series, 'name'),
-        settings: { charName: '', userName: '', previewReplaced: false, updatedAt: 0, ...state.settings },
-        deletedQuotes: ordered(state.deletedQuotes, 'id'), deletedSeries: ordered(state.deletedSeries, 'id') }));
     }
 
     async function performGithubSync(push, isSilent) {
@@ -2468,7 +2589,7 @@
           mergeArchivePayloadAsync, archiveStatesEqualAsync, serializeArchiveAsync, base64ArchiveAsync, sameStoredValue, calculateCharCount, parseTimestamp, normalizeStringList,
           createUniqueRecordId, normalizeArchiveData, normalizeQuoteSeries, normalizeDeletions,
           mergeDeletions, recordTime, reconcileRelations, mergeArchivePayload, parseArchivePayload,
-          archiveFingerprint, utf8ToBase64, base64ToUtf8];
+          base64ToUtf8];
         const source = functions.map(fn => fn.toString()).join('\n') + `
           self.onmessage = async ({ data }) => {
             try { self.postMessage({ id: data.id, result: await computeArchiveTask(data.type, data.payload) }); }
@@ -2713,20 +2834,51 @@
     /*
       매크로 치환: {{char}}, {{user}}와 바로 뒤의 독립 조사만 치환
       - 영문 원문 속 npc, pc 등은 절대 자동 치환되지 않도록 보호
-      - 완성형 한글 음절로 끝나는 이름에만 은/는, 이/가, 와/과 받침 규칙 적용
+      - 완성형 한글 음절로 끝나는 이름에만 한국어 받침(및 ㄹ 예외) 조사 규칙 적용
     */
+    const MACRO_PARTICLE_REGEX = /\{\{\s*(char|user)\s*\}\}(?:(으로부터|로부터|으로는|로는|으로도|로도|으로서|로서|으로써|로써|이라는|라는|이라고|라고|이든지|든지|와의|과의|으로|로|이랑|랑|이나|나|이란|란|이며|며|이든|든|은|는|이|가|을|를|와|과|아|야)(?=$|[^\p{L}\p{N}_]))?/giu;
+    const KOREAN_PARTICLE_PAIRS = {
+      '은': ['은', '는', false], '는': ['은', '는', false],
+      '이': ['이', '가', false], '가': ['이', '가', false],
+      '을': ['을', '를', false], '를': ['을', '를', false],
+      '과': ['과', '와', false], '와': ['과', '와', false],
+      '과의': ['과의', '와의', false], '와의': ['과의', '와의', false],
+      '으로': ['으로', '로', true], '로': ['으로', '로', true],
+      '으로도': ['으로도', '로도', true], '로도': ['으로도', '로도', true],
+      '으로는': ['으로는', '로는', true], '로는': ['으로는', '로는', true],
+      '으로서': ['으로서', '로서', true], '로서': ['으로서', '로서', true],
+      '으로써': ['으로써', '로써', true], '로써': ['으로써', '로써', true],
+      '으로부터': ['으로부터', '로부터', true], '로부터': ['으로부터', '로부터', true],
+      '이랑': ['이랑', '랑', false], '랑': ['이랑', '랑', false],
+      '이나': ['이나', '나', false], '나': ['이나', '나', false],
+      '아': ['아', '야', false], '야': ['아', '야', false],
+      '이란': ['이란', '란', false], '란': ['이란', '란', false],
+      '이라는': ['이라는', '라는', false], '라는': ['이라는', '라는', false],
+      '이라고': ['이라고', '라고', false], '라고': ['이라고', '라고', false],
+      '이며': ['이며', '며', false], '며': ['이며', '며', false],
+      '이든': ['이든', '든', false], '든': ['이든', '든', false],
+      '이든지': ['이든지', '든지', false], '든지': ['이든지', '든지', false]
+    };
+
+    function resolveKoreanParticle(name, particle) {
+      if (!particle || !name) return particle || '';
+      const lastCode = name.charCodeAt(name.length - 1);
+      if (lastCode < 0xAC00 || lastCode > 0xD7A3) return particle;
+      const rule = KOREAN_PARTICLE_PAIRS[particle];
+      if (!rule) return particle;
+      const jongseong = (lastCode - 0xAC00) % 28;
+      const hasBatchim = jongseong !== 0;
+      const useConsonantForm = rule[2] ? (hasBatchim && jongseong !== 8) : hasBatchim;
+      return useConsonantForm ? rule[0] : rule[1];
+    }
+
     function replaceMacros(text, charName, userName) {
       if (!text) return '';
       const c = (charName && charName.trim()) ? charName.trim() : '{{char}}';
       const u = (userName && userName.trim()) ? userName.trim() : '{{user}}';
-      return text.replace(/\{\{\s*(char|user)\s*\}\}(?:([은는이가와과])(?=$|[^\p{L}\p{N}_]))?/giu, (_, role, particle) => {
+      return text.replace(MACRO_PARTICLE_REGEX, (_, role, particle) => {
         const name = role.toLowerCase() === 'char' ? c : u;
-        if (!particle) return name;
-        const lastCode = name.charCodeAt(name.length - 1);
-        if (lastCode < 0xAC00 || lastCode > 0xD7A3) return name + particle;
-        const hasBatchim = (lastCode - 0xAC00) % 28 !== 0;
-        if ('와과'.includes(particle)) return name + (hasBatchim ? '과' : '와');
-        return name + ('은는'.includes(particle) ? (hasBatchim ? '은' : '는') : (hasBatchim ? '이' : '가'));
+        return particle ? name + resolveKoreanParticle(name, particle) : name;
       });
     }
 
@@ -2771,41 +2923,30 @@
       }).join('');
     }
 
-    /* 치환 모드일 때: 치환된 캐릭터명/유저명 가시성 하이라이트 */
+    /* 치환 모드일 때: 매크로 위치만 단일 패스로 치환·하이라이트 (부분 문자열 오탐 방지) */
     function formatReplacedHighlights(rawText, charName, userName) {
       if (!rawText) return '';
-      const c = (charName && charName.trim()) ? charName.trim() : '';
-      const u = (userName && userName.trim()) ? userName.trim() : '';
-
-      const replaced = replaceMacros(rawText, c || '{{char}}', u || '{{user}}');
-
-      const targets = [];
-      if (c && c !== '{{char}}') {
-        targets.push({ str: c, type: 'char' });
-      }
-      if (u && u !== '{{user}}') {
-        targets.push({ str: u, type: 'user' });
-      }
-
-      if (targets.length === 0) return escapeHtml(replaced);
-
-      targets.sort((a, b) => b.str.length - a.str.length);
-
-      const regexParts = targets.map(t => t.str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-      const pattern = new RegExp(`(${regexParts.join('|')})`, 'g');
-
-      return replaced.split(pattern).map(part => {
-        if (!part) return '';
-        const match = targets.find(t => t.str === part);
-        if (match) {
-          if (match.type === 'char') {
-            return `<strong class="font-bold text-[#1d4ed8]">${escapeHtml(part)}</strong>`;
-          } else {
-            return `<strong class="font-bold text-[#dc2626]">${escapeHtml(part)}</strong>`;
-          }
+      const c = (charName && charName.trim()) ? charName.trim() : '{{char}}';
+      const u = (userName && userName.trim()) ? userName.trim() : '{{user}}';
+      const regex = new RegExp(MACRO_PARTICLE_REGEX.source, 'giu');
+      let html = '';
+      let lastIndex = 0;
+      let match;
+      while ((match = regex.exec(rawText)) !== null) {
+        if (match.index > lastIndex) {
+          html += escapeHtml(rawText.slice(lastIndex, match.index));
         }
-        return escapeHtml(part);
-      }).join('');
+        const isChar = match[1].toLowerCase() === 'char';
+        const displayName = isChar ? c : u;
+        const adjustedParticle = match[2] ? resolveKoreanParticle(displayName, match[2]) : '';
+        const colorClass = isChar ? 'text-[#1d4ed8]' : 'text-[#dc2626]';
+        html += `<strong class="font-bold ${colorClass}">${escapeHtml(displayName)}</strong>${escapeHtml(adjustedParticle)}`;
+        lastIndex = regex.lastIndex;
+      }
+      if (lastIndex < rawText.length) {
+        html += escapeHtml(rawText.slice(lastIndex));
+      }
+      return html;
     }
 
     async function copyText(text) {
@@ -2834,9 +2975,12 @@
     function showToast(text, type = 'success') {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
-      const bg = type === 'success' ? 'bg-[#101f42] border-l-4 border-l-[#1d4ed8]' : 'bg-[#0a1128] border-l-4 border-l-[#dc2626]';
-      const icon = type === 'success' ? 'check-circle-2' : 'alert-circle';
-      const iconColor = type === 'success' ? 'text-blue-400' : 'text-red-500';
+      const toastStyles = {
+        success: { bg: 'bg-[#101f42] border-l-4 border-l-[#1d4ed8]', icon: 'check-circle-2', iconColor: 'text-blue-400' },
+        warning: { bg: 'bg-[#101f42] border-l-4 border-l-amber-500', icon: 'triangle-alert', iconColor: 'text-amber-400' },
+        error: { bg: 'bg-[#0a1128] border-l-4 border-l-[#dc2626]', icon: 'alert-circle', iconColor: 'text-red-500' }
+      };
+      const { bg, icon, iconColor } = toastStyles[type] || toastStyles.error;
 
       toast.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded shadow-xl border border-slate-700 text-sm font-medium text-white transition-all transform duration-200 ${bg}`;
       toast.innerHTML = `
@@ -2885,10 +3029,11 @@
     // Lucide 0.475 scans the whole document, including previously rendered SVGs.
     // Mark only new placeholders so opening a dialog never rebuilds the feed icons.
     function renderIcons(root = document) {
+      if (!window.lucide || typeof window.lucide.createIcons !== 'function') return;
       const placeholders = root.querySelectorAll('i[data-lucide]');
       if (!placeholders.length) return;
       placeholders.forEach(icon => icon.setAttribute('data-archive-icon', icon.getAttribute('data-lucide')));
-      lucide.createIcons({ nameAttr: 'data-archive-icon' });
+      window.lucide.createIcons({ nameAttr: 'data-archive-icon' });
       document.querySelectorAll('[data-archive-icon]').forEach(icon => icon.removeAttribute('data-archive-icon'));
     }
 
@@ -2942,7 +3087,7 @@
         if (q.isSpicy || q.isRestricted) spicy++;
         for (const name of normalizeQuoteSeries(q.series)) counts[name] = (counts[name] || 0) + 1;
         for (const raw of q.tags || []) {
-          const name = typeof raw === 'string' ? raw.trim().replace(/^#/, '') : '';
+          const name = typeof raw === 'string' ? raw.trim().replace(/^#+/, '') : '';
           if (!name) continue;
           const stat = tagStats[name] || (tagStats[name] = { name, count: 0, recentTime: 0 });
           stat.count++;
@@ -2957,6 +3102,12 @@
     function render() {
       quoteById = new Map(quotes.map(quote => [quote.id, quote]));
       const filteredQuotes = getFilteredQuotes();
+      if (selectedQuoteIds.size > 0) {
+        const visibleIds = new Set(filteredQuotes.map(quote => quote.id));
+        for (const id of selectedQuoteIds) {
+          if (!visibleIds.has(id)) selectedQuoteIds.delete(id);
+        }
+      }
 
       document.getElementById('headerTotalCount').textContent = quotes.length;
       document.getElementById('badgeTotalCount').textContent = quotes.length;
@@ -3069,7 +3220,7 @@
       const btnCount = document.getElementById('btnSortSeriesCount');
       if (!btnName || !btnCount) return;
 
-      const activeClass = 'bg-white text-slate-800 font-bold shadow-2xs border border-slate-200';
+      const activeClass = 'bg-white text-slate-800 font-bold shadow-sm border border-slate-200';
       const inactiveClass = 'text-slate-500 hover:text-slate-700 border border-transparent';
 
       if (sidebarSeriesSort === 'count') {
@@ -3097,7 +3248,7 @@
       const btnRecent = document.getElementById('btnSortTagRecent');
       if (!btnName || !btnCount || !btnRecent) return;
 
-      const activeClass = 'bg-white text-slate-800 font-bold shadow-2xs border border-slate-200';
+      const activeClass = 'bg-white text-slate-800 font-bold shadow-sm border border-slate-200';
       const inactiveClass = 'text-slate-500 hover:text-slate-700 border border-transparent';
 
       btnName.className = `px-2 py-0.5 rounded text-[10px] transition-all font-medium ${sidebarTagSort === 'name' ? activeClass : inactiveClass}`;
@@ -3183,7 +3334,7 @@
               <span class="truncate">${escapeHtml(s.name)}</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span class="px-1.5 py-0.2 rounded text-[10px] font-mono ${badgeClass}">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-mono ${badgeClass}">
                 ${count}
               </span>
               <button
@@ -3230,7 +3381,7 @@
               <span class="truncate">미등록</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span class="px-1.5 py-0.2 rounded text-[10px] font-mono ${unassignedBadgeClass}">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-mono ${unassignedBadgeClass}">
                 ${unassignedCount}
               </span>
             </div>
@@ -3361,7 +3512,7 @@
         html += `
           <span class="bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded flex items-center gap-1">
             ★ 즐겨찾기만
-            <button onclick="toggleFavoriteFilter()" class="hover:text-amber-900 font-bold">×</button>
+            <button onclick="clearFavoriteFilter()" title="즐겨찾기 필터 해제" class="hover:text-amber-900 font-bold">×</button>
           </span>
         `;
       } else if (currentFilter.excludeFavorites) {
@@ -3369,7 +3520,7 @@
         html += `
           <span class="bg-amber-50 text-amber-900 border border-amber-300 font-semibold px-2 py-0.5 rounded flex items-center gap-1">
             🚫 즐겨찾기 제외
-            <button onclick="toggleFavoriteFilter()" class="hover:text-amber-900 font-bold">×</button>
+            <button onclick="clearFavoriteFilter()" title="즐겨찾기 필터 해제" class="hover:text-amber-900 font-bold">×</button>
           </span>
         `;
       }
@@ -3380,7 +3531,7 @@
         html += `
           <span class="bg-rose-100 text-rose-800 font-semibold px-2 py-0.5 rounded flex items-center gap-1">
             ❤️ 빨간맛만
-            <button onclick="toggleSpicyFilter()" class="hover:text-rose-900 font-bold">×</button>
+            <button onclick="clearSpicyFilter()" title="빨간맛 필터 해제" class="hover:text-rose-900 font-bold">×</button>
           </span>
         `;
       } else if (currentFilter.excludeSpicy) {
@@ -3388,7 +3539,7 @@
         html += `
           <span class="bg-rose-100 text-rose-700 border border-rose-300 font-semibold px-2 py-0.5 rounded flex items-center gap-1">
             🚫 빨간맛 제외
-            <button onclick="toggleSpicyFilter()" class="hover:text-rose-900 font-bold">×</button>
+            <button onclick="clearSpicyFilter()" title="빨간맛 필터 해제" class="hover:text-rose-900 font-bold">×</button>
           </span>
         `;
       }
@@ -3432,6 +3583,7 @@
       } else {
         resetBtn.classList.add('hidden');
       }
+      updateResponsiveFilterUI(filtered.length);
     }
 
     function getFilteredQuotes() {
@@ -3459,17 +3611,17 @@
         const hasTags = Array.isArray(currentFilter.tags) && currentFilter.tags.length > 0;
         const hasExcludeTags = Array.isArray(currentFilter.excludeTags) && currentFilter.excludeTags.length > 0;
         if (hasTags || hasExcludeTags) {
-          const quoteTags = (q.tags || []).map(t => typeof t === 'string' ? t.trim().replace(/^#/, '') : '');
+          const quoteTags = (q.tags || []).map(t => typeof t === 'string' ? t.trim().replace(/^#+/, '') : '');
           if (hasTags) {
             const hasAll = currentFilter.tags.every(t => {
-              const cleanT = typeof t === 'string' ? t.trim().replace(/^#/, '') : '';
+              const cleanT = typeof t === 'string' ? t.trim().replace(/^#+/, '') : '';
               return quoteTags.includes(cleanT);
             });
             if (!hasAll) return false;
           }
           if (hasExcludeTags) {
             const hasAnyExcluded = currentFilter.excludeTags.some(t => {
-              const cleanT = typeof t === 'string' ? t.trim().replace(/^#/, '') : '';
+              const cleanT = typeof t === 'string' ? t.trim().replace(/^#+/, '') : '';
               return quoteTags.includes(cleanT);
             });
             if (hasAnyExcluded) return false;
@@ -3674,7 +3826,7 @@
     window.addEventListener('scroll', scheduleFeedWindow, { passive: true });
     window.addEventListener('resize', scheduleFeedWindow, { passive: true });
 
-    function renderQuotesFeed(filtered = getFilteredQuotes(), appendFrom = 0) {
+    function renderQuotesFeed(filtered = getFilteredQuotes()) {
       closeFeedSeriesMenus();
       const container = document.getElementById('quotesContainer');
       const countEl = document.getElementById('filteredCount');
@@ -3722,9 +3874,8 @@
 
     function loadMoreQuotes() {
       const filtered = getFilteredQuotes();
-      const previousCount = Math.min(displayedCount, filtered.length);
       displayedCount += PAGE_CHUNK;
-      renderQuotesFeed(filtered, previousCount);
+      renderQuotesFeed(filtered);
       updateBatchActionBarUI(filtered);
       renderIcons(document.getElementById('quotesContainer'));
     }
@@ -3747,15 +3898,15 @@
         let cls = isUnassigned
           ? 'bg-slate-100 text-slate-500 border border-slate-200'
           : 'bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-paint-blue';
-        if (isInc) cls = 'bg-paint-blue text-white font-bold shadow-xs';
-        else if (isExc) cls = 'bg-rose-500 text-white font-bold line-through decoration-white/70 shadow-xs';
+        if (isInc) cls = 'bg-paint-blue text-white font-bold shadow-sm';
+        else if (isExc) cls = 'bg-rose-500 text-white font-bold line-through decoration-white/70 shadow-sm';
         return `<button type="button" onclick="selectSeriesFilter('${escapeInlineJsString(name)}')" title="${title}" class="text-[11px] font-semibold ${cls} px-2 py-0.5 rounded shrink-0 max-w-[140px] min-w-0 flex items-center"><span class="truncate">${escapeHtml(name)}</span></button>`;
       }
       let cls = isUnassigned
         ? 'bg-slate-100 text-slate-500 hover:bg-slate-200 border border-slate-300'
         : 'bg-blue-50 text-paint-blue hover:bg-blue-100 border border-blue-200';
-      if (isInc) cls = 'bg-paint-blue text-white border-paint-blue font-bold shadow-xs';
-      else if (isExc) cls = 'bg-rose-500 text-white border-rose-600 font-bold line-through decoration-white/70 shadow-xs';
+      if (isInc) cls = 'bg-paint-blue text-white border-paint-blue font-bold shadow-sm';
+      else if (isExc) cls = 'bg-rose-500 text-white border-rose-600 font-bold line-through decoration-white/70 shadow-sm';
       return `<button type="button" onclick="selectSeriesFilter('${escapeInlineJsString(name)}')" title="${title}" class="flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded transition-colors min-w-0 ${cls}"><i data-lucide="${isExc ? 'ban' : (isUnassigned ? 'folder-minus' : 'layers')}" class="w-3 h-3 shrink-0"></i><span class="truncate">${escapeHtml(name)}</span></button>`;
     }
 
@@ -3769,7 +3920,7 @@
         </button>`;
     }
 
-    function renderFeedSeriesMenu(q, mode) {
+    function renderFeedSeriesMenu(q) {
       const names = normalizeQuoteSeries(q.series);
       if (names.length < 2) return '';
       return `<div id="feed-series-menu-${escapeHtml(q.id)}" class="feed-series-menu" role="group" aria-label="등록된 시리즈" hidden>
@@ -3821,6 +3972,7 @@
 
     document.addEventListener('pointerdown', event => {
       if (!event.target.closest('.feed-series-mobile, .feed-series-menu')) closeFeedSeriesMenus();
+      if (!event.target.closest('#detailRelatedDropdownContainer')) toggleDetailRelatedDropdown(true);
     });
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
@@ -3853,7 +4005,7 @@
                 onchange="toggleQuoteSelection('${escapeInlineJsString(q.id)}', this.checked)"
                 title="문구 선택"
               />
-              <span class="quote-batch-checkbox-box w-4 h-4 rounded-[4px] border-[1.5px] ${isSelected ? 'bg-paint-blue border-paint-blue text-white shadow-xs' : 'bg-white border-slate-300 text-transparent group-hover:border-paint-blue/70'} flex items-center justify-center transition-all shadow-2xs pointer-events-none">
+              <span class="quote-batch-checkbox-box w-4 h-4 rounded-[4px] border-[1.5px] ${isSelected ? 'bg-paint-blue border-paint-blue text-white shadow-sm' : 'bg-white border-slate-300 text-transparent group-hover:border-paint-blue/70'} flex items-center justify-center transition-all shadow-sm pointer-events-none">
                 <svg class="w-2.5 h-2.5 stroke-current stroke-[3]" fill="none" viewBox="0 0 24 24">
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
@@ -3879,13 +4031,18 @@
               ${previewSingleLine}
             </p>
           </div>
-          ${renderFeedSeriesMenu(q, 'compact')}
+          ${renderFeedSeriesMenu(q)}
           <div class="compact-actions flex items-center gap-2 shrink-0 self-end md:self-center">
             <span class="font-mono text-[11px] text-slate-400">${activeContent.length}자</span>
             ${q.contentEn ? `
-              <span class="font-mono text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded font-bold shrink-0" title="한글-영어 듀얼 지원">
-                EN
-              </span>
+              <button
+                type="button"
+                onclick="event.stopPropagation(); toggleCardQuoteLang('${escapeInlineJsString(q.id)}')"
+                class="font-mono text-[10px] ${cardLangState.get(q.id) === 'en' ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'} border px-1.5 py-0.5 rounded font-bold shrink-0 transition-colors cursor-pointer"
+                title="한글 ↔ 영어 본문 전환"
+              >
+                ${cardLangState.get(q.id) === 'en' ? 'EN' : 'KR'}
+              </button>
             ` : ''}
             ${(q.relatedQuoteIds && q.relatedQuoteIds.length > 0) ? `
               <span class="font-mono text-[11px] bg-blue-50 text-paint-blue border border-blue-200 px-1.5 py-0.5 rounded flex items-center gap-1 font-bold shrink-0" title="연관 문구 ${q.relatedQuoteIds.length}개">
@@ -3894,10 +4051,10 @@
               </span>
             ` : ''}
             <div class="flex items-center gap-1">
-              <button onclick="copyQuote('${escapeInlineJsString(q.id)}', 'replace')" class="px-2 py-1 rounded bg-paint-blue hover:bg-paint-blue-hover text-white font-bold text-xs shadow-sm">
+              <button onclick="copyQuote('${escapeInlineJsString(q.id)}', true)" class="px-2 py-1 rounded bg-paint-blue hover:bg-paint-blue-hover text-white font-bold text-xs shadow-sm">
                 치환
               </button>
-              <button onclick="copyQuote('${escapeInlineJsString(q.id)}', 'raw')" class="px-2 py-1 rounded bg-paint-red hover:bg-paint-red-hover text-white font-bold text-xs shadow-sm">
+              <button onclick="copyQuote('${escapeInlineJsString(q.id)}', false)" class="px-2 py-1 rounded bg-paint-red hover:bg-paint-red-hover text-white font-bold text-xs shadow-sm">
                 원문
               </button>
             </div>
@@ -3931,12 +4088,12 @@
         <div class="flex flex-wrap gap-1.5 items-center">
           <i data-lucide="tag" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
           ${q.tags.map(t => {
-            const clean = typeof t === 'string' ? t.trim().replace(/^#/, '') : '';
+            const clean = typeof t === 'string' ? t.trim().replace(/^#+/, '') : '';
             const isInc = Array.isArray(currentFilter.tags) && currentFilter.tags.includes(clean);
             const isExc = Array.isArray(currentFilter.excludeTags) && currentFilter.excludeTags.includes(clean);
             let cls = 'bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-paint-blue border-slate-200';
-            if (isInc) cls = 'bg-paint-blue text-white border-paint-blue font-bold shadow-xs';
-            else if (isExc) cls = 'bg-rose-500 text-white border-rose-600 font-bold line-through decoration-white/70 shadow-xs';
+            if (isInc) cls = 'bg-paint-blue text-white border-paint-blue font-bold shadow-sm';
+            else if (isExc) cls = 'bg-rose-500 text-white border-rose-600 font-bold line-through decoration-white/70 shadow-sm';
             return `
               <button onclick="toggleTagFilter('${escapeInlineJsString(clean)}')" title="${isInc ? '클릭 시 제외(NOT) 필터로 전환' : (isExc ? '클릭 시 필터 해제' : '클릭 시 포함 필터 적용')}" class="text-xs font-medium border px-2 py-0.5 rounded-full transition-colors ${cls}">
                 #${escapeHtml(clean)}
@@ -3952,7 +4109,7 @@
           <div class="card-heading-row bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between gap-2">
             <div class="card-heading-main flex items-center gap-2.5 flex-wrap">
               ${q.title ? `
-                <span class="card-title-badge font-bold text-xs sm:text-sm bg-slate-800 text-white px-2.5 py-0.5 rounded tracking-wide shadow-2xs truncate max-w-[200px] sm:max-w-xs flex items-center gap-1.5" title="${escapeHtml(q.title)}">
+                <span class="card-title-badge font-bold text-xs sm:text-sm bg-slate-800 text-white px-2.5 py-0.5 rounded tracking-wide shadow-sm truncate max-w-[200px] sm:max-w-xs flex items-center gap-1.5" title="${escapeHtml(q.title)}">
                   <i data-lucide="bookmark" class="w-3 h-3 text-blue-300 shrink-0"></i>
                   <span class="truncate">${escapeHtml(q.title)}</span>
                 </span>
@@ -3973,7 +4130,7 @@
                 <button
                   type="button"
                   onclick="event.stopPropagation(); toggleCardQuoteLang('${escapeInlineJsString(q.id)}')"
-                  class="font-mono text-[11px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded flex items-center gap-1 font-bold shadow-2xs transition-colors cursor-pointer"
+                  class="font-mono text-[11px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded flex items-center gap-1 font-bold shadow-sm transition-colors cursor-pointer"
                   title="한글 ↔ 영어 본문 전환"
                 >
                   <span class="text-[10px]">🇰🇷↔🇺🇸</span>
@@ -3981,7 +4138,7 @@
                 </button>
               ` : ''}
               ${(q.relatedQuoteIds && q.relatedQuoteIds.length > 0) ? `
-                <div class="font-mono text-[11px] bg-blue-50 text-paint-blue border border-blue-200 px-2 py-0.5 rounded flex items-center gap-1 select-none font-bold shadow-2xs" title="연관 문구 ${q.relatedQuoteIds.length}개">
+                <div class="font-mono text-[11px] bg-blue-50 text-paint-blue border border-blue-200 px-2 py-0.5 rounded flex items-center gap-1 select-none font-bold shadow-sm" title="연관 문구 ${q.relatedQuoteIds.length}개">
                   <i data-lucide="link-2" class="w-3.5 h-3.5 text-paint-blue"></i>
                   <span>${q.relatedQuoteIds.length}</span>
                 </div>
@@ -3996,11 +4153,11 @@
               </button>
             </div>
           </div>
-          ${renderFeedSeriesMenu(q, 'card')}
+          ${renderFeedSeriesMenu(q)}
 
           <!-- 본문 영역 (클릭 시 전문 읽기 팝업) -->
           <div class="p-4 sm:p-5 flex-1 flex flex-col gap-3">
-            <div onclick="openQuoteDetailModal('${escapeInlineJsString(q.id)}')" title="클릭하여 전문 읽기" class="group/body relative bg-slate-50/60 hover:bg-blue-50/30 border border-slate-200 hover:border-paint-blue/50 rounded-lg p-3.5 sm:p-4 text-sm sm:text-base text-slate-900 leading-relaxed font-sans cursor-pointer transition-all shadow-2xs">
+            <div onclick="openQuoteDetailModal('${escapeInlineJsString(q.id)}')" title="클릭하여 전문 읽기" class="group/body relative bg-slate-50/60 hover:bg-blue-50/30 border border-slate-200 hover:border-paint-blue/50 rounded-lg p-3.5 sm:p-4 text-sm sm:text-base text-slate-900 leading-relaxed font-sans cursor-pointer transition-all shadow-sm">
               <div class="line-clamp-6 whitespace-pre-wrap">${bodyHtml}</div>
             </div>
             ${tagsHtml}
@@ -4151,7 +4308,7 @@
 
     function removeTagFilter(tagName) {
       displayedCount = PAGE_CHUNK;
-      const clean = typeof tagName === 'string' ? tagName.trim().replace(/^#/, '') : '';
+      const clean = typeof tagName === 'string' ? tagName.trim().replace(/^#+/, '') : '';
       if (!clean) return;
       if (Array.isArray(currentFilter.tags)) {
         currentFilter.tags = currentFilter.tags.filter(t => t !== clean);
@@ -4177,39 +4334,47 @@
           : 'w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium transition-colors text-slate-700 hover:bg-slate-100';
       }
 
+      const applyIconPalette = (icon, removeList, addList) => {
+        if (!icon) return;
+        icon.classList.remove(...removeList);
+        icon.classList.add(...addList);
+      };
+
       if (btnFav) {
-        const starIcon = btnFav.querySelector('i');
+        const starIcon = btnFav.querySelector('svg, i');
         const textSpan = btnFav.querySelector('span:not(#badgeFavCount)');
+        const favPalette = ['text-white', 'fill-white', 'text-amber-400', 'fill-amber-400', 'text-amber-600'];
         if (currentFilter.onlyFavorites) {
           btnFav.className = 'w-full flex items-center justify-between px-3 py-2 rounded text-xs font-bold transition-colors bg-amber-500 text-white shadow-sm';
           if (textSpan) textSpan.textContent = '즐겨찾기만 (포함)';
-          if (starIcon) starIcon.className = 'w-4 h-4 text-white fill-white';
+          applyIconPalette(starIcon, favPalette, ['text-white', 'fill-white']);
         } else if (currentFilter.excludeFavorites) {
-          btnFav.className = 'w-full flex items-center justify-between px-3 py-2 rounded text-xs font-bold transition-colors bg-amber-50 text-amber-900 border border-amber-300 shadow-2xs';
+          btnFav.className = 'w-full flex items-center justify-between px-3 py-2 rounded text-xs font-bold transition-colors bg-amber-50 text-amber-900 border border-amber-300 shadow-sm';
           if (textSpan) textSpan.textContent = '🚫 즐겨찾기 제외';
-          if (starIcon) starIcon.className = 'w-4 h-4 text-amber-600';
+          applyIconPalette(starIcon, favPalette, ['text-amber-600']);
         } else {
           btnFav.className = 'w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium transition-colors text-slate-700 hover:bg-amber-50 hover:text-amber-700';
           if (textSpan) textSpan.textContent = '즐겨찾기 모아보기';
-          if (starIcon) starIcon.className = 'w-4 h-4 text-amber-400 fill-amber-400';
+          applyIconPalette(starIcon, favPalette, ['text-amber-400', 'fill-amber-400']);
         }
       }
 
       if (btnSpicy) {
-        const heartIcon = btnSpicy.querySelector('i');
+        const heartIcon = btnSpicy.querySelector('svg, i');
         const textSpan = btnSpicy.querySelector('span:not(#badgeSpicyCount)');
+        const spicyPalette = ['text-white', 'fill-white', 'text-rose-500', 'fill-rose-500'];
         if (currentFilter.onlySpicy) {
           btnSpicy.className = 'w-full flex items-center justify-between px-3 py-2 rounded text-xs font-bold transition-colors bg-rose-600 text-white shadow-sm';
           if (textSpan) textSpan.textContent = '빨간맛만 (포함)';
-          if (heartIcon) heartIcon.className = 'w-4 h-4 text-white fill-white';
+          applyIconPalette(heartIcon, spicyPalette, ['text-white', 'fill-white']);
         } else if (currentFilter.excludeSpicy) {
-          btnSpicy.className = 'w-full flex items-center justify-between px-3 py-2 rounded text-xs font-bold transition-colors bg-rose-50 text-rose-800 border border-rose-300 shadow-2xs';
+          btnSpicy.className = 'w-full flex items-center justify-between px-3 py-2 rounded text-xs font-bold transition-colors bg-rose-50 text-rose-800 border border-rose-300 shadow-sm';
           if (textSpan) textSpan.textContent = '🚫 빨간맛 제외';
-          if (heartIcon) heartIcon.className = 'w-4 h-4 text-rose-500';
+          applyIconPalette(heartIcon, spicyPalette, ['text-rose-500']);
         } else {
           btnSpicy.className = 'w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium transition-colors text-slate-700 hover:bg-rose-50 hover:text-rose-700';
           if (textSpan) textSpan.textContent = '빨간맛 모아보기';
-          if (heartIcon) heartIcon.className = 'w-4 h-4 text-rose-500 fill-rose-500';
+          applyIconPalette(heartIcon, spicyPalette, ['text-rose-500', 'fill-rose-500']);
         }
       }
     }
@@ -4240,6 +4405,13 @@
       render();
     }
 
+    function clearFavoriteFilter() {
+      displayedCount = PAGE_CHUNK;
+      currentFilter.onlyFavorites = false;
+      currentFilter.excludeFavorites = false;
+      render();
+    }
+
     function toggleSpicyFilter() {
       displayedCount = PAGE_CHUNK;
       if (!currentFilter.onlySpicy && !currentFilter.excludeSpicy) {
@@ -4255,12 +4427,19 @@
       render();
     }
 
+    function clearSpicyFilter() {
+      displayedCount = PAGE_CHUNK;
+      currentFilter.onlySpicy = false;
+      currentFilter.excludeSpicy = false;
+      render();
+    }
+
     function toggleTagFilter(tagName) {
       displayedCount = PAGE_CHUNK;
       if (!Array.isArray(currentFilter.tags)) currentFilter.tags = [];
       if (!Array.isArray(currentFilter.excludeTags)) currentFilter.excludeTags = [];
 
-      const clean = typeof tagName === 'string' ? tagName.trim().replace(/^#/, '') : '';
+      const clean = typeof tagName === 'string' ? tagName.trim().replace(/^#+/, '') : '';
       if (!clean) return;
 
       if (currentFilter.tags.includes(clean)) {
@@ -4294,6 +4473,9 @@
 
     function setViewMode(mode) {
       currentFilter.viewMode = mode;
+      if (mode !== 'compact') {
+        selectedQuoteIds.clear();
+      }
       const bCard = document.getElementById('btnViewCard');
       const bComp = document.getElementById('btnViewCompact');
       if (mode === 'card') {
@@ -4342,14 +4524,15 @@
     async function copyQuote(id, isReplaced) {
       const q = getQuoteById(id);
       if (!q) return;
+      const shouldReplace = isReplaced === true || isReplaced === 'replace';
       const isEn = (cardLangState.get(id) === 'en') && Boolean(q.contentEn);
       const rawContent = isEn ? q.contentEn : q.content;
       const { charVal, userVal } = getActiveMacroValues();
-      const text = isReplaced ? replaceMacros(rawContent, charVal, userVal) : rawContent;
+      const text = shouldReplace ? replaceMacros(rawContent, charVal, userVal) : rawContent;
       const ok = await copyText(text);
       if (ok) {
         const langLabel = isEn ? '영어 ' : '';
-        showToast(isReplaced ? `${langLabel}치환된 문구를 복사했습니다!` : `${langLabel}원문 매크로를 복사했습니다!`, 'success');
+        showToast(shouldReplace ? `${langLabel}치환된 문구를 복사했습니다!` : `${langLabel}원문 매크로를 복사했습니다!`, 'success');
       } else {
         showToast('복사에 실패했습니다.', 'error');
       }
@@ -4361,6 +4544,8 @@
       if (confirm(`${formatDocNumber(q.docNumber)} 문구를 삭제하시겠습니까?`)) {
         const changedIds = [id, ...quotes.filter(q => (q.relatedQuoteIds || []).includes(id)).map(q => q.id)];
         selectedQuoteIds.delete(id);
+        quoteById.delete(id);
+        cardLangState.delete(id);
         deletedQuotes = mergeDeletions(deletedQuotes, [{ id, updatedAt: Date.now() }]);
         quotes = quotes.filter(item => item.id !== id);
         quotes.forEach(item => {
@@ -4418,17 +4603,17 @@
         if (visibleQuotes.length > 0 && visibleQuotes.every(q => selectedQuoteIds.has(q.id))) {
           chkAll.checked = true;
           chkAll.indeterminate = false;
-          if (box) box.className = 'w-4 h-4 rounded-[4px] border-[1.5px] bg-paint-blue border-paint-blue text-white shadow-xs flex items-center justify-center transition-all pointer-events-none';
+          if (box) box.className = 'w-4 h-4 rounded-[4px] border-[1.5px] bg-paint-blue border-paint-blue text-white shadow-sm flex items-center justify-center transition-all pointer-events-none';
           if (icon) icon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
         } else if (selectedQuoteIds.size > 0) {
           chkAll.checked = false;
           chkAll.indeterminate = true;
-          if (box) box.className = 'w-4 h-4 rounded-[4px] border-[1.5px] bg-paint-blue border-paint-blue text-white shadow-xs flex items-center justify-center transition-all pointer-events-none';
+          if (box) box.className = 'w-4 h-4 rounded-[4px] border-[1.5px] bg-paint-blue border-paint-blue text-white shadow-sm flex items-center justify-center transition-all pointer-events-none';
           if (icon) icon.innerHTML = '<line x1="5" y1="12" x2="19" y2="12"></line>';
         } else {
           chkAll.checked = false;
           chkAll.indeterminate = false;
-          if (box) box.className = 'w-4 h-4 rounded-[4px] border-[1.5px] border-slate-300 bg-white text-transparent group-hover:border-paint-blue flex items-center justify-center transition-all shadow-2xs pointer-events-none';
+          if (box) box.className = 'w-4 h-4 rounded-[4px] border-[1.5px] border-slate-300 bg-white text-transparent group-hover:border-paint-blue flex items-center justify-center transition-all shadow-sm pointer-events-none';
           if (icon) icon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
         }
       }
@@ -4460,11 +4645,12 @@
         const box = el.querySelector('.quote-batch-checkbox-box');
         if (box) {
           if (isSelected) {
-            box.className = 'quote-batch-checkbox-box w-4 h-4 rounded-[4px] border-[1.5px] bg-paint-blue border-paint-blue text-white shadow-xs flex items-center justify-center transition-all pointer-events-none';
+            box.className = 'quote-batch-checkbox-box w-4 h-4 rounded-[4px] border-[1.5px] bg-paint-blue border-paint-blue text-white shadow-sm flex items-center justify-center transition-all pointer-events-none';
           } else {
-            box.className = 'quote-batch-checkbox-box w-4 h-4 rounded-[4px] border-[1.5px] bg-white border-slate-300 text-transparent group-hover:border-paint-blue/70 flex items-center justify-center transition-all shadow-2xs pointer-events-none';
+            box.className = 'quote-batch-checkbox-box w-4 h-4 rounded-[4px] border-[1.5px] bg-white border-slate-300 text-transparent group-hover:border-paint-blue/70 flex items-center justify-center transition-all shadow-sm pointer-events-none';
           }
         }
+        el._archiveMarkup = null;
       }
     }
 
@@ -4529,7 +4715,7 @@
         return;
       }
       container.innerHTML = batchChosenSeries.map(s => `
-        <span class="inline-flex items-center gap-1 bg-paint-blue text-white text-xs font-semibold px-2 py-0.5 rounded shadow-xs">
+        <span class="inline-flex items-center gap-1 bg-paint-blue text-white text-xs font-semibold px-2 py-0.5 rounded shadow-sm">
           <span>${escapeHtml(s)}</span>
           <button type="button" onclick="removeBatchSeriesChoice('${escapeInlineJsString(s)}')" class="hover:text-red-200 p-0.5" title="제외">
             <i data-lucide="x" class="w-3 h-3"></i>
@@ -4603,6 +4789,10 @@
         showToast('시리즈명을 입력해주세요.', 'warning');
         return;
       }
+      if (val === '미등록' || val === '기본') {
+        showToast("'미등록' 및 '기본'은 예약된 이름이라 추가할 수 없습니다.", 'warning');
+        return;
+      }
       if (!batchChosenSeries.includes(val)) {
         batchChosenSeries.push(val);
         renderBatchSeriesChips();
@@ -4657,10 +4847,7 @@
         }
       });
 
-      if (!await saveState(false, [...selectedQuoteIds])) {
-        showToast('저장에 실패했습니다.', 'error');
-        return;
-      }
+      if (!await saveState(false, [...selectedQuoteIds])) return;
 
       const actionLabel = mode === 'replace' ? '교체' : (mode === 'remove' ? '제거' : '추가');
       showToast(`${affectedCount}개 문구에서 시리즈가 ${actionLabel}되었습니다.`, 'success');
@@ -4709,7 +4896,7 @@
         return;
       }
       container.innerHTML = batchChosenTags.map(t => `
-        <span class="inline-flex items-center gap-1 bg-paint-red text-white text-xs font-semibold px-2 py-0.5 rounded shadow-xs">
+        <span class="inline-flex items-center gap-1 bg-paint-red text-white text-xs font-semibold px-2 py-0.5 rounded shadow-sm">
           <span>#${escapeHtml(t)}</span>
           <button type="button" onclick="removeBatchTagChoice('${escapeInlineJsString(t)}')" class="hover:text-red-200 p-0.5" title="제외">
             <i data-lucide="x" class="w-3 h-3"></i>
@@ -4784,13 +4971,19 @@
     function addBatchTagFromInput() {
       const input = document.getElementById('batchNewTagInput');
       if (!input) return;
-      const val = input.value.trim().replace(/^#+/, '');
-      if (!val) {
+      const parts = input.value.split(',').map(s => s.trim().replace(/^#+/, '')).filter(Boolean);
+      if (parts.length === 0) {
         showToast('태그명을 입력해주세요.', 'warning');
         return;
       }
-      if (!batchChosenTags.includes(val)) {
-        batchChosenTags.push(val);
+      let added = false;
+      parts.forEach(val => {
+        if (!batchChosenTags.includes(val)) {
+          batchChosenTags.push(val);
+          added = true;
+        }
+      });
+      if (added) {
         renderBatchChosenTagChips();
         renderBatchExistingTags();
       }
@@ -4830,10 +5023,7 @@
         }
       });
 
-      if (!await saveState(false, [...selectedQuoteIds])) {
-        showToast('저장에 실패했습니다.', 'error');
-        return;
-      }
+      if (!await saveState(false, [...selectedQuoteIds])) return;
 
       const actionLabel = mode === 'replace' ? '교체' : (mode === 'remove' ? '제거' : '추가');
       showToast(`${affectedCount}개 문구에서 태그가 ${actionLabel}되었습니다.`, 'success');
@@ -4855,6 +5045,10 @@
       const input = document.getElementById('inputNewSeriesName');
       const name = input.value.trim();
       if (!name) return;
+      if (name === '미등록' || name === '기본') {
+        showToast("'미등록' 및 '기본'은 예약된 이름이라 생성할 수 없습니다.", 'warning');
+        return;
+      }
       if (seriesList.some(s => s.name === name)) {
         showToast('이미 존재하는 시리즈 이름입니다.', 'error');
         return;
@@ -4883,6 +5077,9 @@
           }
         });
         if (currentFilter.series === name) currentFilter.series = null;
+        if (Array.isArray(currentFilter.excludeSeries)) {
+          currentFilter.excludeSeries = currentFilter.excludeSeries.filter(s => s !== name);
+        }
         if (!await saveState(false, changedIds)) return;
         render();
         showToast(`'${name}' 시리즈가 삭제되었습니다.`);
@@ -4918,7 +5115,7 @@
               isUnassigned
                 ? 'bg-slate-100 text-slate-600 border border-slate-300'
                 : 'bg-blue-50 text-paint-blue border border-blue-200'
-            } text-xs font-semibold px-2.5 py-0.5 rounded shadow-2xs">
+            } text-xs font-semibold px-2.5 py-0.5 rounded shadow-sm">
               <i data-lucide="${isUnassigned ? 'folder-minus' : 'folder'}" class="w-3 h-3 ${isUnassigned ? 'text-slate-400' : 'text-paint-blue'}"></i>
               <span>${escapeHtml(s)}</span>
               ${!isUnassigned ? `
@@ -4969,6 +5166,10 @@
       const input = document.getElementById('modalSeriesCustomInput');
       const name = input.value.trim();
       if (!name) return;
+      if (name === '미등록' || name === '기본') {
+        showToast("'미등록' 및 '기본'은 예약된 이름이라 추가할 수 없습니다.", 'warning');
+        return;
+      }
       if (!seriesList.some(s => s.name === name)) {
         seriesList.push({ id: `series-${Date.now()}`, name, updatedAt: Date.now() });
         if (!await saveState()) return;
@@ -5004,9 +5205,6 @@
       if (el && countEl) {
         countEl.textContent = el.value.length;
       }
-      if (el && !editorEnOriginalBackup && el.value.trim()) {
-        editorEnOriginalBackup = el.value;
-      }
       updateRestoreEnButtonUI();
     }
 
@@ -5029,6 +5227,8 @@
       document.getElementById('quoteContentEn').value = '';
       toggleEnEditorInput(false);
       updateEditorEnCharCount();
+      const sourceEl = document.getElementById('quoteSource');
+      if (sourceEl) sourceEl.value = '';
       document.getElementById('quoteMemo').value = '';
       document.getElementById('quoteFavorite').checked = false;
       const spicyEl = document.getElementById('quoteSpicy');
@@ -5067,6 +5267,8 @@
       document.getElementById('quoteContentEn').value = enVal;
       toggleEnEditorInput(Boolean(enVal));
       updateEditorEnCharCount();
+      const editSourceEl = document.getElementById('quoteSource');
+      if (editSourceEl) editSourceEl.value = q.source || '';
       document.getElementById('quoteMemo').value = q.memo || '';
       document.getElementById('quoteFavorite').checked = Boolean(q.isFavorite);
       const editSpicyEl = document.getElementById('quoteSpicy');
@@ -5164,7 +5366,7 @@
             btnLang.className = 'px-2.5 py-1.5 rounded bg-indigo-600 text-white border border-indigo-700 text-[11px] font-bold flex items-center gap-1 transition-all active:scale-95 shadow-sm cursor-pointer shrink-0';
             btnLang.title = '한국어로 전환';
           } else {
-            btnLang.className = 'px-2.5 py-1.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center gap-1 transition-all active:scale-95 shadow-2xs cursor-pointer shrink-0';
+            btnLang.className = 'px-2.5 py-1.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center gap-1 transition-all active:scale-95 shadow-sm cursor-pointer shrink-0';
             btnLang.title = '영어로 전환';
           }
           if (txtLang) txtLang.textContent = '🇰🇷↔🇺🇸';
@@ -5192,7 +5394,7 @@
       detailCurrentLang = (detailCurrentLang === 'ko') ? 'en' : 'ko';
       cardLangState.set(currentDetailQuoteId, detailCurrentLang);
       renderDetailBody();
-      render();
+      renderQuoteRow(currentDetailQuoteId);
       showToast(detailCurrentLang === 'en' ? '🇺🇸 영어 버전으로 전환했습니다.' : '🇰🇷 한국어 버전으로 전환했습니다.');
     }
 
@@ -5232,6 +5434,34 @@
       showToast('해당 문구 전용 치환값을 기본값으로 복원했습니다.');
     }
 
+    function positionDetailRelatedDropdown() {
+      const menu = document.getElementById('detailRelatedDropdownMenu');
+      const btn = document.getElementById('btnToggleDetailRelatedList');
+      const modalBox = document.querySelector('#quoteDetailModal > div');
+      if (!menu || !btn || !modalBox || menu.classList.contains('hidden')) return;
+      const pad = 12;
+      const mb = modalBox.getBoundingClientRect();
+      const br = btn.getBoundingClientRect();
+      const viewportW = document.documentElement.clientWidth;
+      const viewportH = window.innerHeight;
+      const boundLeft = Math.max(8, mb.left + pad);
+      const boundRight = Math.min(viewportW - 8, mb.right - pad);
+      const availWidth = Math.max(180, boundRight - boundLeft);
+      const menuW = Math.min(320, availWidth);
+      let left = br.left;
+      if (left + menuW > boundRight) {
+        left = br.right - menuW;
+      }
+      left = Math.max(boundLeft, Math.min(left, boundRight - menuW));
+      const top = br.bottom + 6;
+      const boundBottom = Math.min(viewportH - 12, mb.bottom - 12);
+      const maxH = Math.min(280, Math.max(120, boundBottom - top));
+      menu.style.width = `${menuW}px`;
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+      menu.style.maxHeight = `${maxH}px`;
+    }
+
     function toggleDetailRelatedDropdown(forceClose) {
       const menu = document.getElementById('detailRelatedDropdownMenu');
       const chevron = document.getElementById('detailRelatedChevron');
@@ -5242,8 +5472,11 @@
       } else {
         menu.classList.remove('hidden');
         if (chevron) chevron.classList.add('rotate-180');
+        positionDetailRelatedDropdown();
       }
     }
+
+    window.addEventListener('resize', positionDetailRelatedDropdown, { passive: true });
 
     function navigateToRelatedQuote(targetId) {
       toggleDetailRelatedDropdown(true);
@@ -5376,7 +5609,12 @@
         if (relDropdownCont) relDropdownCont.classList.add('hidden');
       }
 
+      const detailBodyScroll = document.getElementById('detailBodyScroll');
+      if (detailBodyScroll) detailBodyScroll.scrollTop = 0;
       setModalOpen(document.getElementById('quoteDetailModal'), true);
+      requestAnimationFrame(() => {
+        if (detailBodyScroll) detailBodyScroll.scrollTop = 0;
+      });
       renderIcons();
     }
 
@@ -5625,11 +5863,6 @@
       const c = calculateCharCount(text);
       const totalEl = document.getElementById('editorTotalCount');
       if (totalEl) totalEl.textContent = c.total;
-
-      // 사용자가 최초 타이핑할 때 원문 백업이 없으면 현재 상태 기록
-      if (!editorOriginalBackup && text.trim()) {
-        editorOriginalBackup = text;
-      }
       updateRestoreButtonUI();
     }
 
@@ -5647,7 +5880,7 @@
         if (Array.isArray(q.tags)) {
           q.tags.forEach(t => {
             if (t && typeof t === 'string' && t.trim()) {
-              const clean = t.trim().replace(/^#/, '');
+              const clean = t.trim().replace(/^#+/, '');
               if (clean) {
                 if (!stats[clean]) {
                   stats[clean] = { tag: clean, count: 0, recentTime: 0 };
@@ -5670,7 +5903,7 @@
       const btnRecent = document.getElementById('btnSortPickerRecent');
       if (!btnName || !btnCount || !btnRecent) return;
 
-      const activeClass = 'bg-white text-slate-800 font-bold shadow-2xs border border-slate-300';
+      const activeClass = 'bg-white text-slate-800 font-bold shadow-sm border border-slate-300';
       const inactiveClass = 'text-slate-600 hover:text-slate-800 border border-transparent';
 
       btnName.className = `px-2 py-0.5 rounded text-[10px] transition-all font-medium ${tagPickerSort === 'name' ? activeClass : inactiveClass}`;
@@ -5709,7 +5942,7 @@
     }
 
     function toggleTagPickerItem(tag) {
-      const clean = (tag || '').trim().replace(/^#/, '');
+      const clean = (tag || '').trim().replace(/^#+/, '');
       if (!clean) return;
       if (tempPickerTags.has(clean)) {
         tempPickerTags.delete(clean);
@@ -5781,7 +6014,7 @@
             onclick="toggleTagPickerItem('${escapeInlineJsString(tag)}')"
             class="text-xs px-2.5 py-1.5 rounded-lg border transition-all flex items-center gap-1.5 select-none cursor-pointer ${
               isSelected
-                ? 'bg-paint-blue text-white border-paint-blue font-bold shadow-xs'
+                ? 'bg-paint-blue text-white border-paint-blue font-bold shadow-sm'
                 : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-100 font-medium'
             }"
           >
@@ -5796,12 +6029,22 @@
 
     function addTagFromInput() {
       const input = document.getElementById('tagInput');
-      const tag = input.value.trim().replace(/^#/, '');
-      if (tag && !editorTags.includes(tag)) {
-        editorTags.push(tag);
+      if (!input) return;
+      const parts = input.value.split(',').map(s => s.trim().replace(/^#+/, '')).filter(Boolean);
+      if (parts.length === 0) return;
+      let added = 0;
+      parts.forEach(tag => {
+        if (!editorTags.includes(tag)) {
+          editorTags.push(tag);
+          added++;
+        }
+      });
+      if (added > 0) {
         renderEditorTags();
-        input.value = '';
+      } else {
+        showToast('이미 등록된 태그입니다.', 'warning');
       }
+      input.value = '';
     }
 
     function removeEditorTag(tag) {
@@ -5819,7 +6062,7 @@
           chipContainer.innerHTML = '<span class="text-xs text-slate-400 italic py-0.5">선택된 태그가 없습니다.</span>';
         } else {
           chipContainer.innerHTML = editorTags.map(t => `
-            <span class="inline-flex items-center gap-1 text-xs font-semibold bg-blue-50 text-paint-blue border border-blue-200 rounded-full px-2.5 py-0.5 shadow-2xs">
+            <span class="inline-flex items-center gap-1 text-xs font-semibold bg-blue-50 text-paint-blue border border-blue-200 rounded-full px-2.5 py-0.5 shadow-sm">
               <span>#${escapeHtml(t)}</span>
               <button type="button" onclick="removeEditorTag('${escapeInlineJsString(t)}')" class="text-blue-400 hover:text-paint-red ml-0.5" title="태그 해제">×</button>
             </span>
@@ -6126,6 +6369,18 @@
       badgesContainer.innerHTML = badges.join('');
     }
 
+    let randomRollInterval = null;
+    let randomCurrentLang = 'ko';
+
+    function cancelRandomRoll() {
+      if (randomRollInterval !== null) {
+        clearInterval(randomRollInterval);
+        randomRollInterval = null;
+      }
+      const diceIcon = document.getElementById('randomDiceIcon');
+      if (diceIcon) diceIcon.classList.remove('animate-spin');
+    }
+
     function openRandomModal() {
       const candidates = getFilteredQuotes();
       if (candidates.length === 0) {
@@ -6138,12 +6393,14 @@
     }
 
     function closeRandomModal() {
+      cancelRandomRoll();
       setModalOpen(document.getElementById('randomModal'), false);
     }
 
     function rollRandomQuote() {
       const candidates = getFilteredQuotes();
       if (candidates.length === 0) return;
+      cancelRandomRoll();
       updateRandomFilterScopeUI(candidates);
 
       const diceIcon = document.getElementById('randomDiceIcon');
@@ -6157,29 +6414,61 @@
       }
 
       let count = 0;
-      const interval = setInterval(() => {
+      randomRollInterval = setInterval(() => {
         const idx = Math.floor(Math.random() * pool.length);
         displayRandomQuote(pool[idx]);
         count++;
         if (count >= 8) {
-          clearInterval(interval);
-          if (diceIcon) diceIcon.classList.remove('animate-spin');
+          cancelRandomRoll();
         }
       }, 50);
     }
 
-    function displayRandomQuote(q) {
-      currentRandomQuote = q;
-      document.getElementById('randomDocNumber').textContent = formatDocNumber(q.docNumber);
-      const sList = normalizeQuoteSeries(q.series);
-      document.getElementById('randomSeriesBadge').textContent = sList.join(', ');
-      document.getElementById('randomCharCount').textContent = `${q.charCount ?? calculateCharCount(q.content || '').total}자`;
+    function renderRandomQuoteContent() {
+      if (!currentRandomQuote) return;
+      const q = currentRandomQuote;
+      const isEn = randomCurrentLang === 'en' && Boolean(q.contentEn);
+      const activeContent = isEn ? q.contentEn : (q.content || '');
+      document.getElementById('randomCharCount').textContent = `${calculateCharCount(activeContent).total}자`;
 
       const { charVal, userVal } = getActiveMacroValues();
       const htmlContent = macroSettings.previewReplaced
-        ? formatReplacedHighlights(q.content, charVal, userVal)
-        : formatMacroHighlights(q.content);
+        ? formatReplacedHighlights(activeContent, charVal, userVal)
+        : formatMacroHighlights(activeContent);
       document.getElementById('randomContentBox').innerHTML = htmlContent;
+
+      const btnLang = document.getElementById('btnRandomToggleLang');
+      const lblLang = document.getElementById('randomLangLabel');
+      if (btnLang) {
+        if (q.contentEn) {
+          btnLang.classList.remove('hidden');
+          btnLang.className = isEn
+            ? 'font-mono text-[11px] bg-indigo-600 text-white border border-indigo-700 px-1.5 py-0.5 rounded flex items-center gap-1 font-bold transition-colors cursor-pointer'
+            : 'font-mono text-[11px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded flex items-center gap-1 font-bold transition-colors cursor-pointer';
+          if (lblLang) lblLang.textContent = isEn ? 'EN' : 'KR';
+        } else {
+          btnLang.classList.add('hidden');
+        }
+      }
+    }
+
+    function toggleRandomLanguage() {
+      if (!currentRandomQuote || !currentRandomQuote.contentEn) return;
+      randomCurrentLang = randomCurrentLang === 'en' ? 'ko' : 'en';
+      renderRandomQuoteContent();
+    }
+
+    function displayRandomQuote(q) {
+      currentRandomQuote = q;
+      randomCurrentLang = (cardLangState.get(q.id) === 'en' && q.contentEn) ? 'en' : 'ko';
+      const docEl = document.getElementById('randomDocNumber');
+      if (docEl) {
+        docEl.textContent = q.title || formatDocNumber(q.docNumber);
+        docEl.title = q.title ? `${q.title} (${formatDocNumber(q.docNumber)})` : formatDocNumber(q.docNumber);
+      }
+      const sList = normalizeQuoteSeries(q.series);
+      document.getElementById('randomSeriesBadge').textContent = sList.join(', ');
+      renderRandomQuoteContent();
 
       document.getElementById('randomSource').textContent = q.source ? `출처: ${q.source}` : '';
       document.getElementById('randomTags').innerHTML = (q.tags || []).map(t => `<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full border border-slate-200">#${escapeHtml(t)}</span>`).join('');
@@ -6187,10 +6476,16 @@
 
     async function copyRandomQuote() {
       if (!currentRandomQuote) return;
+      const isEn = randomCurrentLang === 'en' && Boolean(currentRandomQuote.contentEn);
+      const rawContent = isEn ? currentRandomQuote.contentEn : (currentRandomQuote.content || '');
       const { charVal, userVal } = getActiveMacroValues();
-      const text = replaceMacros(currentRandomQuote.content, charVal, userVal);
+      const text = replaceMacros(rawContent, charVal, userVal);
       const ok = await copyText(text);
-      if (ok) showToast('추천 문구(치환본)를 복사했습니다!');
+      if (ok) {
+        showToast(isEn ? '추천 문구(영어 치환본)를 복사했습니다!' : '추천 문구(치환본)를 복사했습니다!');
+      } else {
+        showToast('복사에 실패했습니다.', 'error');
+      }
     }
 
     function jumpToCurrentRandomQuote() {
@@ -6201,9 +6496,27 @@
     }
 
     /* ========== BACKUP / RESTORE ========== */
+    function updateImportModeUI() {
+      const mode = document.querySelector('input[name="importModeRadio"]:checked')?.value || 'merge';
+      const mergeLabel = document.getElementById('labelImportMerge');
+      const overwriteLabel = document.getElementById('labelImportOverwrite');
+      if (mergeLabel) {
+        mergeLabel.className = mode === 'merge'
+          ? 'flex items-center gap-2 p-2 rounded border cursor-pointer border-paint-blue bg-blue-50/70 text-paint-blue font-semibold transition-colors'
+          : 'flex items-center gap-2 p-2 rounded border cursor-pointer border-slate-300 bg-white text-slate-600 transition-colors';
+      }
+      if (overwriteLabel) {
+        overwriteLabel.className = mode === 'overwrite'
+          ? 'flex items-center gap-2 p-2 rounded border cursor-pointer border-paint-red bg-rose-50/80 text-paint-red font-semibold transition-colors'
+          : 'flex items-center gap-2 p-2 rounded border cursor-pointer border-slate-300 bg-white text-slate-600 transition-colors';
+      }
+    }
+
     function openBackupModal() {
       const modal = document.getElementById('backupModal');
       const body = document.getElementById('backupModalBody');
+      updateImportModeUI();
+      updateGithubSyncUI();
       if (modal) {
         setModalOpen(modal, true);
         modal.scrollTop = 0;
@@ -6250,53 +6563,92 @@
           const mode = document.querySelector('input[name="importModeRadio"]:checked')?.value || 'merge';
 
           const imported = parseArchivePayload(parsed);
-          deletedQuotes = mergeDeletions(deletedQuotes, imported.deletedQuotes);
-          deletedSeries = mergeDeletions(deletedSeries, imported.deletedSeries);
-          const restoreTime = [...deletedQuotes, ...deletedSeries].reduce((time, item) => Math.max(time, item.updatedAt + 1), Date.now());
-          const importedQuotes = imported.quotes.map(q => ({ ...q, updatedAt: restoreTime }));
-          const importedSeries = imported.series.map(item => ({ ...item, updatedAt: restoreTime }));
+          if (mode === 'overwrite') {
+            const ok = confirm(`현재 보관된 문구 ${quotes.length}건을 모두 지우고 백업 파일(${imported.quotes.length}건)로 완전히 덮어쓰시겠습니까?`);
+            if (!ok) return;
+          }
+
+          let nextDeletedQuotes = mergeDeletions(deletedQuotes, imported.deletedQuotes);
+          let nextDeletedSeries = mergeDeletions(deletedSeries, imported.deletedSeries);
+          const restoreTime = [...nextDeletedQuotes, ...nextDeletedSeries].reduce((time, item) => Math.max(time, item.updatedAt + 1), Date.now());
+          let addedCount = 0;
+          let updatedCount = 0;
 
           if (mode === 'overwrite') {
+            const importedQuotes = imported.quotes.map(q => ({ ...q, updatedAt: restoreTime }));
+            const importedSeries = imported.series.map(item => ({ ...item, updatedAt: restoreTime }));
             const importedQuoteIds = new Set(importedQuotes.map(item => item.id));
             const importedSeriesNames = new Set(importedSeries.map(item => item.name));
-            deletedQuotes = mergeDeletions(deletedQuotes, quotes.filter(q => !importedQuoteIds.has(q.id)).map(q => ({ id: q.id, updatedAt: restoreTime })));
-            deletedSeries = mergeDeletions(deletedSeries, seriesList.filter(s => !importedSeriesNames.has(s.name)).map(s => ({ id: s.name, updatedAt: restoreTime })));
+            nextDeletedQuotes = mergeDeletions(nextDeletedQuotes, quotes.filter(q => !importedQuoteIds.has(q.id)).map(q => ({ id: q.id, updatedAt: restoreTime })));
+            nextDeletedSeries = mergeDeletions(nextDeletedSeries, seriesList.filter(s => !importedSeriesNames.has(s.name)).map(s => ({ id: s.name, updatedAt: restoreTime })));
             quotes = importedQuotes;
             seriesList = importedSeries;
+            selectedQuoteIds.clear();
+            cardLangState.clear();
           } else {
-            // 병합 모드
+            // 병합 모드: 기존 최신 수정본 보존 + 삭제 이력으로 가려진 항목은 명시적 복원 시 재활성화
+            const deletedQuoteMap = new Map(nextDeletedQuotes.map(item => [item.id, item.updatedAt]));
+            const deletedSeriesMap = new Map(nextDeletedSeries.map(item => [item.id, item.updatedAt]));
             const mergedQuotes = new Map(quotes.map(item => [item.id, item]));
-            importedQuotes.forEach(item => mergedQuotes.set(item.id, item));
+            imported.quotes.forEach(item => {
+              const existing = mergedQuotes.get(item.id);
+              const tombstone = deletedQuoteMap.get(item.id);
+              const needsRevive = tombstone !== undefined && tombstone >= recordTime(item);
+              if (existing) {
+                if (recordTime(item) > recordTime(existing)) {
+                  mergedQuotes.set(item.id, needsRevive ? { ...item, updatedAt: restoreTime } : item);
+                  updatedCount++;
+                }
+              } else {
+                mergedQuotes.set(item.id, needsRevive ? { ...item, updatedAt: restoreTime } : item);
+                addedCount++;
+              }
+            });
             quotes = [...mergedQuotes.values()];
 
             const existingSeriesIds = new Set(seriesList.map(item => item.id));
             const existingSeriesByName = new Map(seriesList.map(item => [item.name, item]));
-            importedSeries.forEach(item => {
+            imported.series.forEach((item, index) => {
+              const tombstone = deletedSeriesMap.get(item.name);
+              const needsRevive = tombstone !== undefined && tombstone >= recordTime(item);
+              const normalizedItem = needsRevive ? { ...item, updatedAt: restoreTime } : item;
               const existing = existingSeriesByName.get(item.name);
               if (existing) {
-                // Preserve the local key while restoring the series metadata and timestamp.
-                Object.assign(existing, { ...item, id: existing.id });
+                if (recordTime(normalizedItem) > recordTime(existing)) {
+                  Object.assign(existing, { ...normalizedItem, id: existing.id });
+                }
                 return;
               }
-              if (existingSeriesIds.has(item.id)) return;
-              seriesList.push(item);
-              existingSeriesIds.add(item.id);
-              existingSeriesByName.set(item.name, item);
+              const safeId = existingSeriesIds.has(normalizedItem.id)
+                ? createUniqueRecordId('', 'series-import', seriesList.length + index, existingSeriesIds)
+                : (existingSeriesIds.add(normalizedItem.id), normalizedItem.id);
+              const nextItem = { ...normalizedItem, id: safeId };
+              seriesList.push(nextItem);
+              existingSeriesByName.set(nextItem.name, nextItem);
             });
           }
 
+          deletedQuotes = nextDeletedQuotes;
+          deletedSeries = nextDeletedSeries;
           const restored = mergeArchivePayload(quotes, [], seriesList, [], deletedQuotes, [], deletedSeries, []);
           applyArchiveState({ ...restored, settings: macroSettings });
 
           if (!Array.isArray(parsed) && parsed.settings) {
-            macroSettings = { ...imported.settings, updatedAt: restoreTime };
-            applyMacroSettingsToUI();
+            if (mode === 'overwrite') {
+              macroSettings = { ...imported.settings, updatedAt: restoreTime };
+              applyMacroSettingsToUI();
+            } else if (!recordTime(macroSettings) || recordTime(imported.settings) > recordTime(macroSettings)) {
+              macroSettings = { ...imported.settings };
+              applyMacroSettingsToUI();
+            }
           }
 
           if (!await saveState()) return;
           closeBackupModal();
           render();
-          showToast(`성공적으로 ${importedQuotes.length}개 문구를 복원했습니다!`);
+          showToast(mode === 'overwrite'
+            ? `성공적으로 ${imported.quotes.length}개 문구를 덮어쓰기 복원했습니다!`
+            : `병합 완료: 신규 ${addedCount}건 추가, ${updatedCount}건 갱신되었습니다.`);
         } catch (err) {
           alert('JSON 파일 형식이 올바르지 않습니다: ' + err.message);
         }
@@ -6312,6 +6664,21 @@
         deletedSeries = mergeDeletions(deletedSeries, seriesList.map(s => ({ id: s.name, updatedAt: now })));
         quotes = [];
         seriesList = [];
+        selectedQuoteIds.clear();
+        cardLangState.clear();
+        currentFilter.search = '';
+        currentFilter.series = null;
+        currentFilter.excludeSeries = [];
+        currentFilter.tags = [];
+        currentFilter.excludeTags = [];
+        currentFilter.onlyFavorites = false;
+        currentFilter.excludeFavorites = false;
+        currentFilter.onlySpicy = false;
+        currentFilter.excludeSpicy = false;
+        const searchEl = document.getElementById('searchInput');
+        if (searchEl) searchEl.value = '';
+        const clearSearchEl = document.getElementById('btnClearSearch');
+        if (clearSearchEl) clearSearchEl.classList.add('hidden');
         if (!await saveState()) return;
         closeBackupModal();
         render();
@@ -6336,23 +6703,45 @@
       }
     }
 
-    /* ========== ESCAPE & BACKDROP CLOSE ========== */
+    /* ========== ESCAPE CLOSE (STACK-AWARE) ========== */
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        // 문구 등록/수정 모달은 작성 중 데이터 보호를 위해 반드시 X 또는 [닫기]를 눌렀을 때만 꺼지도록 보호
+      if (e.key !== 'Escape') return;
+      const isOpen = (id) => {
+        const el = document.getElementById(id);
+        return Boolean(el && !el.classList.contains('hidden'));
+      };
+      // 문구 등록/수정 모달(#quoteModal)은 작성 중 데이터 보호를 위해 X 또는 [닫기]로만 닫히도록 유지
+      if (isOpen('tagPickerModal')) {
+        closeTagPickerModal(false);
+        return;
+      }
+      if (isOpen('quoteDetailModal')) {
+        if (isOpen('detailRelatedDropdownMenu')) {
+          toggleDetailRelatedDropdown(true);
+        } else {
+          closeQuoteDetailModal();
+        }
+        return;
+      }
+      if (isOpen('batchSeriesModal')) {
+        closeBatchSeriesModal();
+        return;
+      }
+      if (isOpen('batchTagModal')) {
+        closeBatchTagModal();
+        return;
+      }
+      if (isOpen('randomModal')) {
         closeRandomModal();
+        return;
+      }
+      if (isOpen('filterModal')) {
+        closeFilterModal();
+        return;
+      }
+      if (isOpen('backupModal')) {
         closeBackupModal();
       }
-    });
-
-    // randomModal, backupModal만 배경 클릭 시 닫히도록 하고, quoteModal은 반드시 X나 [닫기]로만 닫히도록 보장
-    document.querySelectorAll('#randomModal, #backupModal').forEach(modal => {
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
-          closeRandomModal();
-          closeBackupModal();
-        }
-      });
     });
 
     function setupPasteCleaner() {
@@ -6371,6 +6760,12 @@
             const cleaned = cleanLineBreaksText(rawText, 'smart');
             const start = el.selectionStart ?? 0;
             const end = el.selectionEnd ?? 0;
+            const rawCombined = el.value.slice(0, start) + rawText + el.value.slice(end);
+            if (id === 'quoteContentEn') {
+              if (!editorEnOriginalBackup) editorEnOriginalBackup = rawCombined;
+            } else if (!editorOriginalBackup) {
+              editorOriginalBackup = rawCombined;
+            }
             el.setRangeText(cleaned, start, end, 'end');
             el.dispatchEvent(new Event('input', { bubbles: true }));
           }
@@ -6388,9 +6783,107 @@
       } else {
         heading.firstElementChild.append(series);
       }
+      positionDetailRelatedDropdown();
     }
     arrangeDetailHeader();
     detailMobileQuery.addEventListener('change', arrangeDetailHeader);
+
+    /* ========== RESPONSIVE FILTER POPUP (< 1024px) ========== */
+    const desktopSidebarQuery = window.matchMedia('(min-width: 1024px)');
+
+    function getActiveFilterCount() {
+      let count = 0;
+      if (currentFilter.onlyFavorites || currentFilter.excludeFavorites) count++;
+      if (currentFilter.onlySpicy || currentFilter.excludeSpicy) count++;
+      if (currentFilter.series) count++;
+      if (Array.isArray(currentFilter.excludeSeries)) count += currentFilter.excludeSeries.length;
+      if (Array.isArray(currentFilter.tags)) count += currentFilter.tags.length;
+      if (Array.isArray(currentFilter.excludeTags)) count += currentFilter.excludeTags.length;
+      return count;
+    }
+
+    function updateResponsiveFilterUI(filteredCount = 0) {
+      const activeCount = getActiveFilterCount();
+      const hasAnyActive = activeCount > 0 || Boolean(currentFilter.search && currentFilter.search.trim());
+
+      const mobileBtn = document.getElementById('btnOpenMobileFilters');
+      const mobileBadge = document.getElementById('mobileFilterCountBadge');
+      if (mobileBtn) {
+        mobileBtn.className = activeCount > 0
+          ? 'p-2 min-[420px]:px-2.5 rounded bg-blue-900/70 hover:bg-blue-900 text-blue-100 border border-blue-400 text-xs font-bold flex items-center gap-1.5 transition-colors'
+          : 'p-2 min-[420px]:px-2.5 rounded bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors';
+      }
+      if (mobileBadge) {
+        mobileBadge.textContent = activeCount;
+        mobileBadge.classList.toggle('hidden', activeCount === 0);
+      }
+
+      const tabletBtn = document.getElementById('btnOpenTabletFilters');
+      const tabletBadge = document.getElementById('tabletFilterCountBadge');
+      if (tabletBtn) {
+        tabletBtn.className = activeCount > 0
+          ? 'flex lg:hidden px-3.5 py-2 rounded bg-blue-900/70 hover:bg-blue-900 text-blue-100 border border-blue-400 text-xs font-bold items-center gap-2 transition-colors shadow-sm'
+          : 'flex lg:hidden px-3.5 py-2 rounded bg-slate-800/90 hover:bg-slate-800 hover:border-blue-400/60 text-blue-200 border border-slate-700 text-xs font-bold items-center gap-2 transition-colors shadow-sm';
+      }
+      if (tabletBadge) {
+        tabletBadge.textContent = activeCount;
+        tabletBadge.classList.toggle('hidden', activeCount === 0);
+      }
+
+      const modalBadge = document.getElementById('filterModalActiveBadge');
+      if (modalBadge) {
+        modalBadge.textContent = `${activeCount}개 적용`;
+        modalBadge.classList.toggle('hidden', activeCount === 0);
+      }
+
+      const modalResetBtn = document.getElementById('btnFilterModalReset');
+      if (modalResetBtn) {
+        modalResetBtn.classList.toggle('hidden', !hasAnyActive);
+      }
+
+      const modalResultCount = document.getElementById('filterModalResultCount');
+      if (modalResultCount) {
+        modalResultCount.textContent = filteredCount;
+      }
+    }
+
+    function arrangeFilterPanels() {
+      const panels = document.getElementById('archiveFilterPanels');
+      const desktopSlot = document.getElementById('desktopFilterSlot');
+      const modalBody = document.getElementById('filterModalBody');
+      if (!panels || !desktopSlot || !modalBody) return;
+      if (desktopSidebarQuery.matches) {
+        closeFilterModal();
+        if (panels.parentElement !== desktopSlot) {
+          desktopSlot.appendChild(panels);
+        }
+      } else {
+        if (panels.parentElement !== modalBody) {
+          modalBody.appendChild(panels);
+        }
+      }
+    }
+
+    function openFilterModal() {
+      arrangeFilterPanels();
+      const modal = document.getElementById('filterModal');
+      const body = document.getElementById('filterModalBody');
+      if (!modal) return;
+      updateResponsiveFilterUI(getFilteredQuotes().length);
+      if (body) body.scrollTop = 0;
+      setModalOpen(modal, true);
+      requestAnimationFrame(() => {
+        if (body) body.scrollTop = 0;
+      });
+      renderIcons();
+    }
+
+    function closeFilterModal() {
+      setModalOpen(document.getElementById('filterModal'), false);
+    }
+
+    arrangeFilterPanels();
+    desktopSidebarQuery.addEventListener('change', arrangeFilterPanels);
 
     window.addEventListener('DOMContentLoaded', async () => {
       initSidebarSectionState();
