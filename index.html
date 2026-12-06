@@ -109,15 +109,10 @@
       .compact-series { flex-shrink: 1; }
     }
     @media (max-width: 639px) {
-      #quoteDetailModal .detail-heading { flex-direction: column; align-items: stretch; }
-      .detail-heading > div:first-child { width: 100%; }
-      .detail-heading .detail-toolbar { width: 100%; }
       .tag-entry { grid-template-columns: minmax(0, 1fr) auto; }
       .tag-entry > button:last-child { grid-column: 1 / -1; justify-content: center; }
       #quoteModal form { padding-inline: 12px; }
-      #quoteDetailModal > div { max-height: calc(100dvh - 32px); margin-block: 0; }
-      .detail-toolbar { gap: 6px; }
-      .detail-toolbar > div:has(#detailTotalChar) { padding-inline: 6px; }
+      #quoteDetailModal > div { max-height: calc(100dvh - 20px); margin-block: 0; }
     }
     @media (max-width: 374px) {
       header > div:first-child { padding-inline: 8px; }
@@ -191,33 +186,208 @@
     @media (min-width: 768px) {
       .feed-series-menu { display: none; }
     }
+    #detailCharChip { font-variant-numeric: tabular-nums; }
+    #detailDocNumber.is-truncated { cursor: pointer; }
     @media (max-width: 639px) {
-      #quoteDetailModal #detailDocNumber { max-width: 100%; }
-      #quoteDetailModal .detail-toolbar { gap: 6px; }
-      #detailSeriesBadges { flex-basis: 0; }
+      /* Single-row compact detail header */
+      #quoteDetailModal .detail-heading {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 6px;
+        padding: 8px 12px;
+      }
+      #quoteDetailModal .detail-heading > div:first-child {
+        flex: 1 1 auto;
+        min-width: 60px;
+        gap: 0;
+      }
+      #quoteDetailModal #detailDocNumber {
+        max-width: 100%;
+        padding: 3px 8px;
+        min-height: 26px;
+        line-height: 18px;
+        font-size: 12px;
+      }
+      #quoteDetailModal .detail-toolbar {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 4px;
+      }
+      #detailCharChip {
+        order: 1;
+        height: 26px;
+        min-height: 26px;
+        padding-inline: 6px;
+        font-size: 11px;
+        gap: 0;
+      }
+      #detailCharChip > .detail-char-prefix { display: none; }
+      #detailSeriesDropdownContainer { order: 2; }
+      #btnToggleDetailSeriesList {
+        height: 26px;
+        min-height: 26px;
+        min-width: 26px;
+        padding-inline: 6px;
+      }
+      #detailRelatedDropdownContainer { order: 3; }
+      #btnToggleDetailRelatedList {
+        height: 26px;
+        min-height: 26px;
+        padding-inline: 6px;
+        gap: 3px;
+        font-size: 11px;
+      }
+      #detailRelatedChevron { display: none; }
+      #detailSpicyBadge { order: 4; padding: 2px; }
+      #detailSpicyBadge svg { width: 15px; height: 15px; }
+      #detailFavoriteBtn { order: 5; }
+      #btnDetailHeaderClose { order: 6; }
+      #quoteDetailModal .detail-toolbar > button {
+        width: 26px;
+        height: 26px;
+        padding: 3px;
+      }
+      #quoteDetailModal .detail-toolbar > button svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      /* Compact per-quote replacer bar (2-column inputs on mobile) */
+      #detailReplacerBar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 6px 8px;
+        padding: 8px 12px;
+      }
+      #detailReplacerBar.hidden { display: none; }
+      #detailReplacerBar .detail-replacer-header {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      #detailReplacerBar .detail-replacer-field {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+      }
+      #detailReplacerBar .detail-replacer-field input {
+        width: 100%;
+        min-width: 0;
+        flex: 1;
+        padding: 4px 8px;
+      }
+
+      /* Single-row compact detail footer */
+      #detailFooter {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 8px 12px;
+      }
+      #detailFooter .detail-footer-actions {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+      }
+      #detailFooter button {
+        height: 30px;
+        white-space: nowrap;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      #btnDetailCopyReplaced,
+      #btnDetailCopyRaw {
+        min-width: 58px;
+        padding-inline: 8px;
+        gap: 4px;
+      }
+      #detailFooter .detail-tool-btn {
+        width: 30px;
+        min-width: 30px;
+        padding: 0;
+        gap: 0;
+      }
+      #detailFooter .detail-tool-btn .detail-tool-label { display: none; }
+      #btnDetailToggleLang {
+        width: 30px;
+        min-width: 30px;
+        padding: 0;
+        justify-content: center;
+      }
+      #btnDetailClose {
+        padding-inline: 10px;
+        margin-left: auto;
+      }
     }
     @media (max-width: 399px) {
-      .detail-toolbar > div:has(#detailTotalChar) > span { display: none; }
-      #quoteDetailModal .detail-toolbar { gap: 4px; }
+      #btnDetailCopyReplaced,
+      #btnDetailCopyRaw {
+        min-width: 52px;
+        padding-inline: 6px;
+      }
+      #detailFooter .detail-footer-actions { gap: 4px; }
     }
-    @media (max-width: 639px) {
-      #detailFooter { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 6px; }
-      #detailFooter > div { display: contents; }
-      #detailFooter > div > button { white-space: nowrap; height: 30px; justify-content: center; }
-      #detailFooter > div > button:nth-child(1) { grid-area: 1 / 1; }
-      #detailFooter > div > button:nth-child(2) { grid-area: 1 / 2; }
-      #detailFooter > div > button:nth-child(3) { grid-area: 1 / 3; justify-self: start; }
-      #detailFooter > div > span { display: none; }
-      #detailFooter #btnDetailToggleLang { grid-area: 1 / 4; }
-      #detailFooter #btnToggleDetailReplacer { grid-area: 2 / 1; }
-      #detailFooter #btnDetailSwapCharUser { grid-area: 2 / 2 / 3 / 4; justify-self: start; }
-      #detailFooter > button { grid-area: 2 / 4; justify-self: end; height: 30px; white-space: nowrap; }
-    }
-    @media (max-width: 374px) {
-      #detailFooter { padding-inline: 10px; gap: 4px; }
-      #detailFooter button { padding-inline: 6px; }
-      #detailFooter #btnDetailSwapCharUser { font-size: 10px; }
-      #detailFooter #btnDetailSwapCharUser > svg { display: none; }
+    @media (max-width: 359px) {
+      #quoteDetailModal .detail-heading {
+        gap: 4px;
+        padding: 7px 9px;
+      }
+      #quoteDetailModal .detail-toolbar { gap: 3px; }
+      #detailCharChip {
+        padding-inline: 4px;
+        font-size: 10px;
+      }
+      #btnToggleDetailSeriesList,
+      #btnToggleDetailRelatedList {
+        padding-inline: 4px;
+        font-size: 10px;
+      }
+      #quoteDetailModal .detail-toolbar > button {
+        width: 24px;
+        height: 24px;
+      }
+      #detailFooter {
+        padding: 7px 8px;
+        gap: 3px;
+      }
+      #detailFooter .detail-footer-actions { gap: 3px; }
+      #detailFooter .detail-footer-divider { display: none; }
+      #btnDetailCopyReplaced,
+      #btnDetailCopyRaw {
+        min-width: 48px;
+        padding-inline: 5px;
+        gap: 2px;
+        font-size: 10.5px;
+      }
+      #btnDetailCopyReplaced svg,
+      #btnDetailCopyRaw svg {
+        width: 12px;
+        height: 12px;
+      }
+      #detailFooter .detail-tool-btn,
+      #btnDetailToggleLang {
+        width: 28px;
+        min-width: 28px;
+        height: 28px;
+      }
+      #btnDetailCopyReplaced,
+      #btnDetailCopyRaw,
+      #btnDetailClose {
+        height: 28px;
+      }
+      #btnDetailClose {
+        padding-inline: 7px;
+        font-size: 10.5px;
+      }
     }
   </style>
 </head>
@@ -1512,27 +1682,69 @@
   </div>
 
   <!-- 4. 전문 읽기 팝업 모달 (Reader Modal) -->
-  <div id="quoteDetailModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-[2px] overflow-y-auto" onclick="closeQuoteDetailModal()">
+  <div id="quoteDetailModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/75 backdrop-blur-[2px] overflow-y-auto" onclick="closeQuoteDetailModal()">
     <div class="bg-white border-2 border-slate-700 rounded-lg shadow-2xl w-full max-w-3xl overflow-hidden my-6 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
       <!-- 모달 헤더 -->
-      <div class="detail-heading bg-paint-navy border-b border-slate-700 px-4 sm:px-5 py-2.5 flex items-center justify-between text-white shrink-0">
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <span id="detailDocNumber" class="font-mono font-bold text-xs bg-slate-800 text-blue-200 px-2.5 py-1 rounded tracking-wider border border-slate-700">
+      <div class="detail-heading bg-paint-navy border-b border-slate-700 px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between text-white shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span
+            id="detailDocNumber"
+            onclick="showFullDetailTitleIfTruncated()"
+            class="font-mono font-bold text-xs bg-slate-800 text-blue-200 px-2.5 py-1 rounded tracking-wider border border-slate-700"
+          >
             #DOC-0001
           </span>
-
+          <div id="detailSeriesBadges" class="hidden sm:flex items-center gap-1.5 min-w-0">
+            <!-- 데스크톱(>=640px) 인라인 시리즈 배지 JS 렌더링 -->
+          </div>
         </div>
         <div class="detail-toolbar flex items-center gap-2 sm:gap-2.5">
+          <!-- 좁은 화면(<640px) 전용 시리즈 목록 팝오버 버튼 -->
+          <div id="detailSeriesDropdownContainer" class="relative sm:hidden">
+            <button
+              id="btnToggleDetailSeriesList"
+              type="button"
+              onclick="toggleDetailSeriesDropdown()"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="detailSeriesDropdownMenu"
+              aria-label="소속 시리즈 목록 보기"
+              title="소속 시리즈 목록 보기"
+              class="font-mono text-xs bg-blue-900/90 hover:bg-blue-800 text-blue-100 border border-blue-700 hover:border-blue-400 px-2 py-1 rounded shrink-0 flex items-center justify-center gap-1 font-bold transition-colors cursor-pointer"
+            >
+              <i id="detailSeriesBtnIcon" data-lucide="layers" class="w-3.5 h-3.5 text-blue-200 shrink-0"></i>
+              <span id="detailSeriesCountBadge" class="hidden text-[10px] leading-none">1</span>
+            </button>
+
+            <!-- 시리즈 목록 팝오버 메뉴 -->
+            <div
+              id="detailSeriesDropdownMenu"
+              class="hidden fixed bg-slate-900 border border-slate-700 rounded-lg shadow-2xl p-2 z-[65] flex flex-col gap-1 max-h-72 overflow-y-auto overscroll-contain box-border"
+            >
+              <div class="text-[11px] font-bold text-slate-400 px-2 py-1 border-b border-slate-800 flex items-center justify-between font-mono">
+                <span>소속 시리즈</span>
+                <span id="detailSeriesDropdownCountText" class="text-blue-400 font-bold">0개</span>
+              </div>
+              <div id="detailSeriesDropdownItems" class="flex flex-col gap-1 pt-1">
+                <!-- JS 렌더링 -->
+              </div>
+            </div>
+          </div>
+
           <!-- 연관 문구 드롭다운 (연결된 문구가 있을 때만 노출) -->
           <div id="detailRelatedDropdownContainer" class="relative hidden">
             <button
               id="btnToggleDetailRelatedList"
               type="button"
               onclick="toggleDetailRelatedDropdown()"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="detailRelatedDropdownMenu"
+              aria-label="연관 문구 목록 열기"
               class="font-mono text-xs bg-slate-800 hover:bg-slate-700 text-blue-200 hover:text-white border border-slate-700 hover:border-blue-400 px-2.5 py-1 rounded shrink-0 flex items-center gap-1.5 font-bold shadow-sm transition-colors cursor-pointer"
               title="연관 문구 목록 열기/닫기"
             >
-              <i data-lucide="link-2" class="w-3.5 h-3.5 text-blue-300"></i>
+              <i data-lucide="link-2" class="w-3.5 h-3.5 text-blue-300 shrink-0"></i>
               <span id="detailRelatedCountBadge">0</span>
               <i id="detailRelatedChevron" data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
             </button>
@@ -1552,14 +1764,10 @@
             </div>
           </div>
 
-          <!-- 글자수 표시 (헤더 우측 즐겨찾기 버튼 왼쪽으로 이동) -->
-          <div class="font-mono text-xs bg-slate-800 text-slate-300 border border-slate-700 px-2.5 py-1 rounded shrink-0 flex items-center gap-1 select-none shadow-sm">
-            <span>공백 포함:</span>
+          <!-- 글자수 표시 (좁은 화면에서는 '공백 포함:' 숨기고 'xx자'만 표기) -->
+          <div id="detailCharChip" title="공백 포함 글자수" class="font-mono text-xs bg-slate-800 text-slate-300 border border-slate-700 px-2.5 py-1 rounded shrink-0 flex items-center gap-1 select-none shadow-sm">
+            <span class="detail-char-prefix">공백 포함:</span>
             <strong id="detailTotalChar" class="text-blue-300 font-bold">0</strong>자
-          </div>
-
-          <div id="detailSeriesBadges" class="flex items-center gap-1.5 flex-wrap">
-            <!-- JS 렌더링 -->
           </div>
 
           <!-- 빨간맛 등급 배지 -->
@@ -1567,10 +1775,10 @@
             <i data-lucide="heart" class="w-5 h-5 fill-rose-500 text-rose-500"></i>
           </span>
 
-          <button id="detailFavoriteBtn" onclick="toggleDetailFavorite()" title="즐겨찾기" class="p-1 text-slate-300 hover:text-amber-400 transition-colors">
+          <button id="detailFavoriteBtn" type="button" onclick="toggleDetailFavorite()" title="즐겨찾기" aria-label="즐겨찾기" class="p-1 text-slate-300 hover:text-amber-400 transition-colors flex items-center justify-center">
             <i data-lucide="star" class="w-5 h-5"></i>
           </button>
-          <button onclick="closeQuoteDetailModal()" class="text-slate-400 hover:text-white p-1 rounded transition-colors hover:bg-slate-800">
+          <button id="btnDetailHeaderClose" type="button" onclick="closeQuoteDetailModal()" title="닫기" aria-label="닫기" class="text-slate-400 hover:text-white p-1 rounded transition-colors hover:bg-slate-800 flex items-center justify-center">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
@@ -1616,82 +1824,85 @@
 
         <!-- 해당 문구 전용 {{char}}, {{user}} 다문자 치환 바 (펼침 패널) -->
         <div id="detailReplacerBar" class="hidden bg-blue-50/80 border-t border-blue-200 px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs shrink-0">
-          <div class="flex items-center gap-2.5 flex-wrap flex-1">
-            <span class="font-bold text-slate-800 flex items-center gap-1 shrink-0">
+          <div class="detail-replacer-header sm:contents">
+            <span class="font-bold text-slate-800 flex items-center gap-1 shrink-0 sm:order-1">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-paint-blue"></i>
-              <span>해당 문구 전용 치환:</span>
+              <span>해당 문구 전용 치환</span>
             </span>
-            <div class="flex items-center gap-1">
-              <span class="font-mono text-paint-blue font-bold text-xs">{{char}} →</span>
-              <input
-                id="detailCharInput"
-                type="text"
-                placeholder="캐릭터명"
-                oninput="handleDetailOverrideInput()"
-                class="w-24 sm:w-32 px-2.5 py-1 bg-white border border-slate-300 rounded text-xs font-medium text-slate-800 focus:outline-none focus:border-paint-blue focus:ring-1 focus:ring-paint-blue"
-              />
-            </div>
-            <div class="flex items-center gap-1">
-              <span class="font-mono text-paint-red font-bold text-xs">{{user}} →</span>
-              <input
-                id="detailUserInput"
-                type="text"
-                placeholder="유저명"
-                oninput="handleDetailOverrideInput()"
-                class="w-24 sm:w-32 px-2.5 py-1 bg-white border border-slate-300 rounded text-xs font-medium text-slate-800 focus:outline-none focus:border-paint-red focus:ring-1 focus:ring-paint-red"
-              />
-            </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="resetDetailOverrides()" class="px-2.5 py-1 rounded text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 text-xs font-medium">
+            <button type="button" onclick="resetDetailOverrides()" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 text-[11px] sm:text-xs font-medium shrink-0 sm:order-4 sm:ml-auto">
               기본값 복원
             </button>
+          </div>
+          <div class="detail-replacer-field flex items-center gap-1 sm:order-2">
+            <span class="font-mono text-paint-blue font-bold text-[11px] sm:text-xs shrink-0">{{char}}→</span>
+            <input
+              id="detailCharInput"
+              type="text"
+              placeholder="캐릭터명"
+              oninput="handleDetailOverrideInput()"
+              class="w-24 sm:w-32 px-2.5 py-1 bg-white border border-slate-300 rounded text-xs font-medium text-slate-800 focus:outline-none focus:border-paint-blue focus:ring-1 focus:ring-paint-blue"
+            />
+          </div>
+          <div class="detail-replacer-field flex items-center gap-1 sm:order-3">
+            <span class="font-mono text-paint-red font-bold text-[11px] sm:text-xs shrink-0">{{user}}→</span>
+            <input
+              id="detailUserInput"
+              type="text"
+              placeholder="유저명"
+              oninput="handleDetailOverrideInput()"
+              class="w-24 sm:w-32 px-2.5 py-1 bg-white border border-slate-300 rounded text-xs font-medium text-slate-800 focus:outline-none focus:border-paint-red focus:ring-1 focus:ring-paint-red"
+            />
           </div>
         </div>
 
         <!-- 모달 푸터 버튼 바 -->
-        <div id="detailFooter" class="bg-slate-100 border-t border-slate-200 px-4 py-2.5 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 flex-wrap">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button onclick="copyDetailQuote(true)" class="px-2.5 py-1.5 rounded bg-paint-blue hover:bg-paint-blue-hover text-white text-[11px] font-bold flex items-center gap-1 shadow active:scale-[0.98]">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+        <div id="detailFooter" class="bg-slate-100 border-t border-slate-200 px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 flex-wrap">
+          <div class="detail-footer-actions flex items-center gap-1.5 flex-wrap">
+            <button id="btnDetailCopyReplaced" type="button" onclick="copyDetailQuote(true)" class="min-w-[60px] px-2.5 py-1.5 rounded bg-paint-blue hover:bg-paint-blue-hover text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow active:scale-[0.98]">
+              <i data-lucide="copy" class="w-3.5 h-3.5 shrink-0"></i>
               <span>치환</span>
             </button>
-            <button onclick="copyDetailQuote(false)" class="px-2.5 py-1.5 rounded bg-paint-red hover:bg-paint-red-hover text-white text-[11px] font-bold flex items-center gap-1 shadow active:scale-[0.98]">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <button id="btnDetailCopyRaw" type="button" onclick="copyDetailQuote(false)" class="min-w-[60px] px-2.5 py-1.5 rounded bg-paint-red hover:bg-paint-red-hover text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow active:scale-[0.98]">
+              <i data-lucide="copy" class="w-3.5 h-3.5 shrink-0"></i>
               <span>원문</span>
             </button>
-            <button onclick="editDetailQuote()" class="px-2.5 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-[11px] font-semibold flex items-center gap-1">
-              <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
-              <span>수정</span>
+
+            <!-- 세로 구분선 -->
+            <span aria-hidden="true" class="detail-footer-divider w-px h-4 bg-slate-300 mx-0.5 shrink-0"></span>
+
+            <!-- 수정 버튼 (좁은 화면 아이콘 전용) -->
+            <button id="btnDetailEdit" type="button" onclick="editDetailQuote()" title="문구 수정" aria-label="문구 수정" class="detail-tool-btn px-2.5 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors shrink-0">
+              <i data-lucide="edit-3" class="w-3.5 h-3.5 text-slate-600 shrink-0"></i>
+              <span class="detail-tool-label">수정</span>
             </button>
 
-            <!-- 구분선 -->
-            <span class="text-slate-300 mx-0.5">|</span>
-
-            <!-- {{char}} ↔ {{user}} 상호 전환 버튼 -->
-            <button id="btnDetailSwapCharUser" onclick="toggleDetailSwapCharUser()" class="px-2.5 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-[11px] font-semibold flex items-center gap-1 transition-all active:scale-95 shrink-0" title="{{char}}와 {{user}} 역할을 서로 맞바꿉니다 (스왑)">
-              <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-slate-500"></i>
-              <span id="btnDetailSwapText">{{char}} ↔ {{user}}</span>
+            <!-- 문구 치환 버튼 (좁은 화면 아이콘 전용 + 활성 표시) -->
+            <button id="btnToggleDetailReplacer" type="button" onclick="toggleDetailReplacerBar()" aria-expanded="false" aria-label="해당 문구 전용 치환 설정" class="detail-tool-btn relative px-2.5 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors shrink-0" title="이 문구 전용 {{char}}, {{user}} 단어 치환 설정">
+              <i data-lucide="replace" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
+              <span class="detail-tool-label">문구 치환</span>
+              <span id="detailReplacerActiveDot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-paint-blue ring-1 ring-white"></span>
             </button>
 
-            <!-- 문구 치환 버튼 -->
-            <button id="btnToggleDetailReplacer" onclick="toggleDetailReplacerBar()" class="px-2.5 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-[11px] font-semibold flex items-center gap-1 transition-all shrink-0" title="이 문구 전용 {{char}}, {{user}} 단어 치환 설정">
-              <i data-lucide="replace" class="w-3.5 h-3.5 text-slate-500"></i>
-              <span>문구 치환</span>
+            <!-- {{char}} ↔ {{user}} 상호 전환 버튼 (좁은 화면 아이콘 전용 + 활성 표시) -->
+            <button id="btnDetailSwapCharUser" type="button" onclick="toggleDetailSwapCharUser()" aria-pressed="false" aria-label="{{char}}와 {{user}} 지칭 전환" class="detail-tool-btn px-2.5 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors active:scale-95 shrink-0" title="{{char}}와 {{user}} 역할을 서로 맞바꿉니다 (스왑)">
+              <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
+              <span id="btnDetailSwapText" class="detail-tool-label">{{char}} ↔ {{user}}</span>
             </button>
 
-            <!-- [🇰🇷↔🇺🇸] 한글/영문 버전 전환 버튼 -->
+            <!-- [🇰🇷↔🇺🇸 / KR·EN] 한글/영문 버전 전환 버튼 -->
             <button
               id="btnDetailToggleLang"
               type="button"
               onclick="toggleDetailLanguage()"
-              class="hidden px-2.5 py-1.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center gap-1 transition-all active:scale-95 shadow-sm cursor-pointer shrink-0"
+              aria-label="한글 영어 본문 전환"
+              class="hidden px-2.5 py-1.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center justify-center gap-1 transition-colors active:scale-95 shadow-sm cursor-pointer shrink-0"
               title="한글 ↔ 영문 버전 전환"
             >
-              <span id="detailLangBtnText" class="font-bold text-[11px] tracking-tight">🇰🇷↔🇺🇸</span>
+              <span id="detailLangBtnText" class="hidden sm:inline font-bold text-[11px] tracking-tight">🇰🇷↔🇺🇸</span>
+              <span id="detailLangBtnShort" class="inline sm:hidden font-mono font-bold text-[10px] leading-none">KR</span>
             </button>
           </div>
-          <button onclick="closeQuoteDetailModal()" class="px-3 py-1.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold">
+          <button id="btnDetailClose" type="button" onclick="closeQuoteDetailModal()" class="px-3 py-1.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold shrink-0">
             닫기
           </button>
         </div>
@@ -3973,6 +4184,7 @@
     document.addEventListener('pointerdown', event => {
       if (!event.target.closest('.feed-series-mobile, .feed-series-menu')) closeFeedSeriesMenus();
       if (!event.target.closest('#detailRelatedDropdownContainer')) toggleDetailRelatedDropdown(true);
+      if (!event.target.closest('#detailSeriesDropdownContainer')) toggleDetailSeriesDropdown(true);
     });
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
@@ -5355,35 +5567,73 @@
       const counts = calculateCharCount(currentText);
       document.getElementById('detailTotalChar').textContent = counts.total;
 
-      // 언어 전환 버튼 UI 갱신 (하단 툴바)
+      // 언어 전환 버튼 UI 갱신 (하단 툴바: 데스크톱 🇰🇷↔🇺🇸, 좁은 화면 KR/EN)
       const btnLang = document.getElementById('btnDetailToggleLang');
       const txtLang = document.getElementById('detailLangBtnText');
+      const txtLangShort = document.getElementById('detailLangBtnShort');
 
       if (q.contentEn) {
         if (btnLang) {
           btnLang.classList.remove('hidden');
           if (isEn) {
-            btnLang.className = 'px-2.5 py-1.5 rounded bg-indigo-600 text-white border border-indigo-700 text-[11px] font-bold flex items-center gap-1 transition-all active:scale-95 shadow-sm cursor-pointer shrink-0';
+            btnLang.className = 'px-2.5 py-1.5 rounded bg-indigo-600 text-white border border-indigo-700 text-[11px] font-bold flex items-center justify-center gap-1 transition-colors active:scale-95 shadow-sm cursor-pointer shrink-0';
             btnLang.title = '한국어로 전환';
           } else {
-            btnLang.className = 'px-2.5 py-1.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center gap-1 transition-all active:scale-95 shadow-sm cursor-pointer shrink-0';
+            btnLang.className = 'px-2.5 py-1.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center justify-center gap-1 transition-colors active:scale-95 shadow-sm cursor-pointer shrink-0';
             btnLang.title = '영어로 전환';
           }
           if (txtLang) txtLang.textContent = '🇰🇷↔🇺🇸';
+          if (txtLangShort) txtLangShort.textContent = isEn ? 'EN' : 'KR';
         }
       } else {
         if (btnLang) btnLang.classList.add('hidden');
       }
 
-      // 스왑 버튼 UI 갱신 (보라색으로 변하지 않고 깔끔한 흰색 버튼 유지)
+      updateDetailFooterToolStates();
+    }
+
+    function updateDetailFooterToolStates() {
+      // 지칭 스왑 버튼 활성 상태 (Paint Blue 톤)
       const btnSwap = document.getElementById('btnDetailSwapCharUser');
       const txtSwap = document.getElementById('btnDetailSwapText');
-      if (btnSwap && txtSwap) {
-        btnSwap.className = 'px-2.5 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-[11px] font-semibold flex items-center gap-1 transition-all active:scale-95 shrink-0';
+      if (btnSwap) {
+        btnSwap.className = detailIsSwapped
+          ? 'detail-tool-btn px-2.5 py-1.5 rounded bg-blue-50 hover:bg-blue-100 text-paint-blue border border-paint-blue text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors active:scale-95 shrink-0'
+          : 'detail-tool-btn px-2.5 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors active:scale-95 shrink-0';
+        btnSwap.setAttribute('aria-pressed', String(detailIsSwapped));
         btnSwap.title = detailIsSwapped
-          ? '{{char}}와 {{user}} 역할 스왑 해제 (클릭 시 원상복구)'
+          ? '{{char}}와 {{user}} 역할 스왑 중 (클릭 시 원상복구)'
           : '{{char}}와 {{user}} 역할을 서로 맞바꿉니다 (스왑)';
-        txtSwap.textContent = '{{char}} ↔ {{user}}';
+        const swapIcon = btnSwap.querySelector('svg, i');
+        if (swapIcon) {
+          swapIcon.classList.toggle('text-paint-blue', detailIsSwapped);
+          swapIcon.classList.toggle('text-slate-500', !detailIsSwapped);
+        }
+        if (txtSwap) txtSwap.textContent = '{{char}} ↔ {{user}}';
+      }
+
+      // 전용 치환 버튼 활성 상태 + 오버라이드 점 표시
+      const bar = document.getElementById('detailReplacerBar');
+      const btnRep = document.getElementById('btnToggleDetailReplacer');
+      const dot = document.getElementById('detailReplacerActiveDot');
+      const charVal = (document.getElementById('detailCharInput')?.value || '').trim();
+      const userVal = (document.getElementById('detailUserInput')?.value || '').trim();
+      const hasOverride = charVal !== '' || userVal !== '';
+      const isBarOpen = Boolean(bar && !bar.classList.contains('hidden'));
+      const isRepActive = isBarOpen || hasOverride;
+      if (btnRep) {
+        btnRep.className = isRepActive
+          ? 'detail-tool-btn relative px-2.5 py-1.5 rounded bg-blue-50 hover:bg-blue-100 text-paint-blue border border-paint-blue text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors shrink-0'
+          : 'detail-tool-btn relative px-2.5 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors shrink-0';
+        btnRep.setAttribute('aria-expanded', String(isBarOpen));
+        const repIcon = btnRep.querySelector('svg, i');
+        if (repIcon) {
+          repIcon.classList.toggle('text-paint-blue', isRepActive);
+          repIcon.classList.toggle('text-slate-500', !isRepActive);
+        }
+      }
+      if (dot) {
+        dot.classList.toggle('hidden', !hasOverride);
       }
     }
 
@@ -5419,6 +5669,7 @@
         }
         if (charInput) charInput.focus();
       }
+      updateDetailFooterToolStates();
     }
 
     function handleDetailOverrideInput() {
@@ -5434,9 +5685,7 @@
       showToast('해당 문구 전용 치환값을 기본값으로 복원했습니다.');
     }
 
-    function positionDetailRelatedDropdown() {
-      const menu = document.getElementById('detailRelatedDropdownMenu');
-      const btn = document.getElementById('btnToggleDetailRelatedList');
+    function positionDetailHeaderPopover(menu, btn, maxWidth = 320) {
       const modalBox = document.querySelector('#quoteDetailModal > div');
       if (!menu || !btn || !modalBox || menu.classList.contains('hidden')) return;
       const pad = 12;
@@ -5446,8 +5695,8 @@
       const viewportH = window.innerHeight;
       const boundLeft = Math.max(8, mb.left + pad);
       const boundRight = Math.min(viewportW - 8, mb.right - pad);
-      const availWidth = Math.max(180, boundRight - boundLeft);
-      const menuW = Math.min(320, availWidth);
+      const availWidth = Math.max(160, boundRight - boundLeft);
+      const menuW = Math.min(maxWidth, availWidth);
       let left = br.left;
       if (left + menuW > boundRight) {
         left = br.right - menuW;
@@ -5462,21 +5711,78 @@
       menu.style.maxHeight = `${maxH}px`;
     }
 
+    function positionDetailRelatedDropdown() {
+      positionDetailHeaderPopover(
+        document.getElementById('detailRelatedDropdownMenu'),
+        document.getElementById('btnToggleDetailRelatedList'),
+        320
+      );
+    }
+
+    function positionDetailSeriesDropdown() {
+      positionDetailHeaderPopover(
+        document.getElementById('detailSeriesDropdownMenu'),
+        document.getElementById('btnToggleDetailSeriesList'),
+        240
+      );
+    }
+
     function toggleDetailRelatedDropdown(forceClose) {
       const menu = document.getElementById('detailRelatedDropdownMenu');
+      const btn = document.getElementById('btnToggleDetailRelatedList');
       const chevron = document.getElementById('detailRelatedChevron');
       if (!menu) return;
       if (forceClose === true || !menu.classList.contains('hidden')) {
         menu.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
         if (chevron) chevron.classList.remove('rotate-180');
       } else {
+        toggleDetailSeriesDropdown(true);
         menu.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
         if (chevron) chevron.classList.add('rotate-180');
         positionDetailRelatedDropdown();
       }
     }
 
-    window.addEventListener('resize', positionDetailRelatedDropdown, { passive: true });
+    function toggleDetailSeriesDropdown(forceClose) {
+      const menu = document.getElementById('detailSeriesDropdownMenu');
+      const btn = document.getElementById('btnToggleDetailSeriesList');
+      if (!menu) return;
+      if (forceClose === true || !menu.classList.contains('hidden')) {
+        menu.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      } else {
+        toggleDetailRelatedDropdown(true);
+        menu.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+        positionDetailSeriesDropdown();
+      }
+    }
+
+    function selectSeriesFromDetailModal(seriesName) {
+      closeQuoteDetailModal();
+      selectSeriesFilter(seriesName);
+    }
+
+    function updateDetailTitleTruncatedState() {
+      const el = document.getElementById('detailDocNumber');
+      if (!el) return;
+      el.classList.toggle('is-truncated', el.scrollWidth > el.clientWidth + 1);
+    }
+
+    function showFullDetailTitleIfTruncated() {
+      const el = document.getElementById('detailDocNumber');
+      if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+      const fullText = (el.title || el.textContent || '').trim();
+      if (fullText) showToast(fullText, 'success');
+    }
+
+    window.addEventListener('resize', () => {
+      positionDetailRelatedDropdown();
+      positionDetailSeriesDropdown();
+      updateDetailTitleTruncatedState();
+    }, { passive: true });
 
     function navigateToRelatedQuote(targetId) {
       toggleDetailRelatedDropdown(true);
@@ -5502,7 +5808,7 @@
       document.getElementById('detailDocNumber').textContent = q.title || formatDocNumber(q.docNumber);
       document.getElementById('detailDocNumber').title = q.title || formatDocNumber(q.docNumber);
       
-      // 시리즈 배지
+      // 시리즈 배지 (데스크톱 인라인 + 좁은 화면 목록 팝오버)
       const sList = normalizeQuoteSeries(q.series);
       document.getElementById('detailSeriesBadges').innerHTML = sList.map(s => {
         const isUnassigned = s === '미등록';
@@ -5513,6 +5819,29 @@
           </span>
         `;
       }).join('');
+
+      toggleDetailSeriesDropdown(true);
+      const isOnlyUnassigned = sList.length === 1 && sList[0] === '미등록';
+      const seriesBtn = document.getElementById('btnToggleDetailSeriesList');
+      if (seriesBtn) {
+        seriesBtn.className = isOnlyUnassigned
+          ? 'font-mono text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 hover:border-slate-500 px-2 py-1 rounded shrink-0 flex items-center justify-center gap-1 font-bold transition-colors cursor-pointer'
+          : 'font-mono text-xs bg-blue-900/90 hover:bg-blue-800 text-blue-100 border border-blue-700 hover:border-blue-400 px-2 py-1 rounded shrink-0 flex items-center justify-center gap-1 font-bold transition-colors cursor-pointer';
+        seriesBtn.title = `소속 시리즈: ${sList.join(', ')}`;
+        seriesBtn.innerHTML = `<i id="detailSeriesBtnIcon" data-lucide="${isOnlyUnassigned ? 'folder-minus' : 'layers'}" class="w-3.5 h-3.5 ${isOnlyUnassigned ? 'text-slate-400' : 'text-blue-200'} shrink-0"></i>${sList.length > 1 ? `<span id="detailSeriesCountBadge" class="text-[10px] leading-none">${sList.length}</span>` : '<span id="detailSeriesCountBadge" class="hidden text-[10px] leading-none">1</span>'}`;
+      }
+      const seriesCountText = document.getElementById('detailSeriesDropdownCountText');
+      if (seriesCountText) seriesCountText.textContent = `${sList.length}개`;
+      const seriesItems = document.getElementById('detailSeriesDropdownItems');
+      if (seriesItems) {
+        seriesItems.innerHTML = sList.map(name => {
+          const isUnassigned = name === '미등록';
+          const isInc = currentFilter.series === name;
+          const isExc = Array.isArray(currentFilter.excludeSeries) && currentFilter.excludeSeries.includes(name);
+          const filterTitle = isInc ? '클릭 시 제외(NOT) 필터로 전환' : (isExc ? '클릭 시 필터 해제' : '클릭 시 해당 시리즈 필터 적용');
+          return `<button type="button" onclick="selectSeriesFromDetailModal('${escapeInlineJsString(name)}')" title="${filterTitle}" class="feed-series-menu-item" data-filter-state="${isInc ? 'included' : (isExc ? 'excluded' : 'none')}"><i data-lucide="${isExc ? 'ban' : (isUnassigned ? 'folder-minus' : 'layers')}"></i><span>${escapeHtml(name)}</span></button>`;
+        }).join('');
+      }
 
       // 즐겨찾기 아이콘 렌더링
       updateDetailFavoriteButton(Boolean(q.isFavorite));
@@ -5614,6 +5943,7 @@
       setModalOpen(document.getElementById('quoteDetailModal'), true);
       requestAnimationFrame(() => {
         if (detailBodyScroll) detailBodyScroll.scrollTop = 0;
+        updateDetailTitleTruncatedState();
       });
       renderIcons();
     }
@@ -5639,6 +5969,7 @@
 
     function closeQuoteDetailModal() {
       toggleDetailRelatedDropdown(true);
+      toggleDetailSeriesDropdown(true);
       toggleDetailMemoCollapse(false);
       detailIsSwapped = false;
       setModalOpen(document.getElementById('quoteDetailModal'), false);
@@ -6716,8 +7047,9 @@
         return;
       }
       if (isOpen('quoteDetailModal')) {
-        if (isOpen('detailRelatedDropdownMenu')) {
+        if (isOpen('detailRelatedDropdownMenu') || isOpen('detailSeriesDropdownMenu')) {
           toggleDetailRelatedDropdown(true);
+          toggleDetailSeriesDropdown(true);
         } else {
           closeQuoteDetailModal();
         }
@@ -6776,14 +7108,12 @@
     /* ========== INITIAL BOOTSTRAP ========== */
     const detailMobileQuery = window.matchMedia('(max-width: 639px)');
     function arrangeDetailHeader() {
-      const heading = document.querySelector('.detail-heading');
-      const series = document.getElementById('detailSeriesBadges');
-      if (detailMobileQuery.matches) {
-        document.getElementById('detailSpicyBadge').before(series);
-      } else {
-        heading.firstElementChild.append(series);
+      if (!detailMobileQuery.matches) {
+        toggleDetailSeriesDropdown(true);
       }
       positionDetailRelatedDropdown();
+      positionDetailSeriesDropdown();
+      updateDetailTitleTruncatedState();
     }
     arrangeDetailHeader();
     detailMobileQuery.addEventListener('change', arrangeDetailHeader);
