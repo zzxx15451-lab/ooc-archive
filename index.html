@@ -522,7 +522,7 @@
           <input
             id="searchInput"
             type="text"
-            placeholder="문구, 출처, 메모, 태그 검색..."
+            placeholder="문구, 제목, 메모, 태그 검색..."
             oninput="handleSearchInput(this.value)"
             class="w-full bg-slate-900/90 border border-slate-700 rounded text-xs text-white pl-9 pr-8 py-1.5 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder-slate-500 transition-all"
           />
@@ -1124,20 +1124,6 @@
           <div id="modalSelectedRelatedChips" class="flex flex-wrap gap-1.5 mt-1"></div>
         </div>
 
-        <!-- 출처 (선택) -->
-        <div class="flex flex-col gap-1">
-          <label class="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono flex items-center gap-1">
-            <i data-lucide="bookmark" class="w-3.5 h-3.5 text-paint-blue"></i>
-            <span>출처 / 상황 <span class="text-[10px] font-normal text-slate-400">(선택)</span></span>
-          </label>
-          <input
-            id="quoteSource"
-            type="text"
-            placeholder="작품명, 에피소드, 상황 등 출처 메모 (선택 입력)"
-            class="w-full text-xs border border-slate-300 rounded px-3 py-2 text-slate-800 focus:outline-none focus:border-paint-blue focus:ring-1 focus:ring-paint-blue placeholder:text-slate-400"
-          />
-        </div>
-
         <!-- 메모 -->
         <div class="flex flex-col gap-1">
           <label class="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono flex items-center gap-1">
@@ -1519,10 +1505,7 @@
           문구를 추첨하는 중...
         </div>
 
-        <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
-          <span id="randomSource"></span>
-          <div id="randomTags" class="flex flex-wrap gap-1"></div>
-        </div>
+        <div id="randomTags" class="hidden flex flex-wrap gap-1 text-xs text-slate-500"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 shrink-0">
           <button onclick="rollRandomQuote()" class="px-4 py-2 rounded bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 shadow active:scale-95">
@@ -1682,7 +1665,7 @@
   </div>
 
   <!-- 4. 전문 읽기 팝업 모달 (Reader Modal) -->
-  <div id="quoteDetailModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/75 backdrop-blur-[2px] overflow-y-auto" onclick="closeQuoteDetailModal()">
+  <div id="quoteDetailModal" class="archive-modal hidden fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/75 backdrop-blur-[2px] overflow-y-auto">
     <div class="bg-white border-2 border-slate-700 rounded-lg shadow-2xl w-full max-w-3xl overflow-hidden my-6 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
       <!-- 모달 헤더 -->
       <div class="detail-heading bg-paint-navy border-b border-slate-700 px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between text-white shrink-0">
@@ -1786,11 +1769,6 @@
 
       <!-- 모달 본문 (스크롤) -->
       <div id="detailBodyScroll" class="p-5 sm:p-6 overflow-y-auto flex-1 flex flex-col gap-4">
-        <!-- 메타 정보 (출처가 있을 때만 노출) -->
-        <div id="detailSourceContainer" class="hidden flex items-center justify-between gap-2 text-xs border-b border-slate-100 pb-2.5">
-          <div id="detailSource" class="text-slate-600 italic font-medium truncate"></div>
-        </div>
-
         <!-- 전문 텍스트 영역 -->
         <div class="bg-slate-50/70 border border-slate-200 rounded-lg p-5 sm:p-6 select-text">
           <div id="detailBodyContent" class="text-base sm:text-lg text-slate-900 leading-relaxed font-sans whitespace-pre-wrap"></div>
@@ -2614,6 +2592,7 @@
 
         const cleanQuote = { ...quote };
         delete cleanQuote.originalContent;
+        delete cleanQuote.source;
 
         return {
           ...cleanQuote,
@@ -2622,7 +2601,6 @@
           title: typeof quote.title === 'string' ? quote.title : '',
           content,
           contentEn: typeof quote.contentEn === 'string' ? quote.contentEn : '',
-          source: typeof quote.source === 'string' ? quote.source : '',
           series: normalizeQuoteSeries(quote.series),
           tags: normalizeStringList(quote.tags),
           memo: typeof quote.memo === 'string' ? quote.memo : '',
@@ -2903,6 +2881,7 @@
 
         const cleanQuote = { ...quote };
         delete cleanQuote.originalContent;
+        delete cleanQuote.source;
 
         return {
           ...cleanQuote,
@@ -2911,7 +2890,6 @@
           title: typeof quote.title === 'string' ? quote.title : '',
           content,
           contentEn: typeof quote.contentEn === 'string' ? quote.contentEn : '',
-          source: typeof quote.source === 'string' ? quote.source : '',
           series: normalizeQuoteSeries(quote.series),
           tags: normalizeStringList(quote.tags),
           memo: typeof quote.memo === 'string' ? quote.memo : '',
@@ -3281,7 +3259,7 @@
     function searchableFields(q) {
       let entry = searchFieldsCache.get(q);
       if (!entry) {
-        entry = [q.title, q.content, q.contentEn, q.source, q.memo,
+        entry = [q.title, q.content, q.contentEn, q.memo,
           ...normalizeQuoteSeries(q.series), ...(q.tags || []), String(q.docNumber)]
           .map(value => String(value || '').toLowerCase());
         searchFieldsCache.set(q, entry);
@@ -4331,7 +4309,6 @@
                 </span>
               `}
               <div class="feed-series-inline">${renderFeedSeriesInline(q, 'card')}</div>
-              ${q.source ? `<span class="text-xs text-slate-500 italic max-w-xs truncate">• ${escapeHtml(q.source)}</span>` : ''}
             </div>
 
             <div class="card-heading-meta flex items-center gap-2">
@@ -5439,8 +5416,6 @@
       document.getElementById('quoteContentEn').value = '';
       toggleEnEditorInput(false);
       updateEditorEnCharCount();
-      const sourceEl = document.getElementById('quoteSource');
-      if (sourceEl) sourceEl.value = '';
       document.getElementById('quoteMemo').value = '';
       document.getElementById('quoteFavorite').checked = false;
       const spicyEl = document.getElementById('quoteSpicy');
@@ -5479,8 +5454,6 @@
       document.getElementById('quoteContentEn').value = enVal;
       toggleEnEditorInput(Boolean(enVal));
       updateEditorEnCharCount();
-      const editSourceEl = document.getElementById('quoteSource');
-      if (editSourceEl) editSourceEl.value = q.source || '';
       document.getElementById('quoteMemo').value = q.memo || '';
       document.getElementById('quoteFavorite').checked = Boolean(q.isFavorite);
       const editSpicyEl = document.getElementById('quoteSpicy');
@@ -5854,17 +5827,6 @@
         } else {
           spicyBadge.classList.add('hidden');
         }
-      }
-
-      // 출처
-      const srcEl = document.getElementById('detailSource');
-      const srcCont = document.getElementById('detailSourceContainer');
-      if (q.source) {
-        if (srcEl) srcEl.textContent = `출처 / 상황: ${q.source}`;
-        if (srcCont) srcCont.classList.remove('hidden');
-      } else {
-        if (srcEl) srcEl.textContent = '';
-        if (srcCont) srcCont.classList.add('hidden');
       }
 
       // 본문 렌더링
@@ -6548,7 +6510,6 @@
         title = normalizeAngleBracketMacros(title);
       }
       const chosenSeries = normalizeQuoteSeries(editorSeries);
-      const sourceEl = document.getElementById('quoteSource');
       const editId = document.getElementById('editQuoteId').value;
       const existingQuote = editId ? getQuoteById(editId) : null;
       const prevRelatedIds = existingQuote ? [...(existingQuote.relatedQuoteIds || [])] : [];
@@ -6556,7 +6517,6 @@
         showToast('이 문구는 삭제되었습니다. 내용을 복사해 새 문구로 저장해주세요.', 'error');
         return;
       }
-      const source = sourceEl ? sourceEl.value.trim() : (existingQuote ? (existingQuote.source || '') : '');
       const memo = document.getElementById('quoteMemo').value.trim();
       const isFavorite = document.getElementById('quoteFavorite').checked;
       let contentEn = document.getElementById('quoteContentEn') ? document.getElementById('quoteContentEn').value.trim() : '';
@@ -6572,7 +6532,7 @@
           q.content = content;
           q.contentEn = contentEn;
           delete q.originalContent; // DB에 중복 저장하지 않도록 원문 필드 영구 제거
-          q.source = source;
+          delete q.source;
           q.series = chosenSeries;
           q.memo = memo;
           q.isFavorite = isFavorite;
@@ -6592,7 +6552,6 @@
           title,
           content,
           contentEn,
-          source,
           series: chosenSeries,
           memo,
           isFavorite,
@@ -6801,8 +6760,12 @@
       document.getElementById('randomSeriesBadge').textContent = sList.join(', ');
       renderRandomQuoteContent();
 
-      document.getElementById('randomSource').textContent = q.source ? `출처: ${q.source}` : '';
-      document.getElementById('randomTags').innerHTML = (q.tags || []).map(t => `<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full border border-slate-200">#${escapeHtml(t)}</span>`).join('');
+      const randomTagsEl = document.getElementById('randomTags');
+      if (randomTagsEl) {
+        const tags = q.tags || [];
+        randomTagsEl.innerHTML = tags.map(t => `<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full border border-slate-200">#${escapeHtml(t)}</span>`).join('');
+        randomTagsEl.classList.toggle('hidden', tags.length === 0);
+      }
     }
 
     async function copyRandomQuote() {
@@ -7041,7 +7004,7 @@
         const el = document.getElementById(id);
         return Boolean(el && !el.classList.contains('hidden'));
       };
-      // 문구 등록/수정 모달(#quoteModal)은 작성 중 데이터 보호를 위해 X 또는 [닫기]로만 닫히도록 유지
+      // 문구 등록/수정 모달(#quoteModal)과 문구 전체보기 모달(#quoteDetailModal)은 X 또는 [닫기] 버튼으로만 닫히도록 보호
       if (isOpen('tagPickerModal')) {
         closeTagPickerModal(false);
         return;
@@ -7050,9 +7013,10 @@
         if (isOpen('detailRelatedDropdownMenu') || isOpen('detailSeriesDropdownMenu')) {
           toggleDetailRelatedDropdown(true);
           toggleDetailSeriesDropdown(true);
-        } else {
-          closeQuoteDetailModal();
         }
+        return;
+      }
+      if (isOpen('quoteModal')) {
         return;
       }
       if (isOpen('batchSeriesModal')) {
